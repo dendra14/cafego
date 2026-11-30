@@ -4,99 +4,160 @@ namespace App\Http\Controllers;
 
 use App\Models\Menu;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use MongoDB\BSON\Regex;
 
 class MenuController extends Controller
 {
-    public function index()
+    private const CATEGORIES = ['Coffee', 'Non Coffee', 'Pastries', 'Food'];
+
+    private function format(Menu $menu): array
     {
-        return response()->json(Menu::all());
+        return [
+            'id' => (string) $menu->getKey(),
+            'name' => $menu->name,
+            'category' => $menu->category,
+            'description' => $menu->description,
+            'price' => (int) $menu->price,
+            'stock' => (int) $menu->stock,
+            'image' => $menu->image,
+            'is_active' => (bool) $menu->is_active,
+        ];
     }
 
-   // 1. Tambah Menu Baru
+    // GET /api/v1/menus?search=&category=&sort=&page=&limit=
+    public function index(Request $request)
+    {
+        $request->validate([
+            'search' => 'nullable|string|max:100',
+            'category' => ['nullable', Rule::in(self::CATEGORIES)],
+            'sort' => 'nullable|in:name_asc,name_desc,price_asc,price_desc',
+            'page' => 'nullable|integer|min:1',
+            'limit' => 'nullable|integer|min:1|max:100',
+        ]);
+
+        $query = Menu::where('is_active', true);
+
+        if ($search = $request->query('search')) {
+            $query->where('name', 'regex', new Regex(preg_quote($search), 'i'));
+        }
+
+        if ($category = $request->query('category')) {
+            $query->where('category', $category);
+        }
+
+        match ($request->query('sort', 'name_asc')) {
+            'name_desc' => $query->orderBy('name', 'desc'),
+            'price_asc' => $query->orderBy('price', 'asc'),
+            'price_desc' => $query->orderBy('price', 'desc'),
+            default => $query->orderBy('name', 'asc'),
+        };
+
+        $paginator = $query->paginate((int) $request->query('limit', 20));
+
+        return response()->json([
+            'data' => collect($paginator->items())->map(fn ($m) => $this->format($m))->values(),
+            'meta' => [
+                'page' => $paginator->currentPage(),
+                'limit' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'last_page' => $paginator->lastPage(),
+            ],
+        ]);
+    }
+
+    // GET /api/v1/menus/{id}
+    public function show(string $id)
+    {
+        $menu = Menu::where('is_active', true)->find($id);
+
+        if (!$menu) {
+            return response()->json(['message' => 'Menu tidak ditemukan'], 404);
+        }
+
+        return response()->json($this->format($menu));
+    }
+
+    // POST /api/v1/menus (owner)
     public function store(Request $request)
     {
-        try {
-            $request->validate([
-                'name'     => 'required|string',
-                'category' => 'required|string',
-                'price'    => 'required|numeric',
-                'stock'    => 'required|integer',
-            ]);
-
-            $imageUrl = $request->input('image');
-            if (empty($imageUrl)) {
-                $imageUrl = 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&h=400&fit=crop';
-            }
-
-            $menu = new Menu();
-            // Coba hapus baris UUID di bawah ini jika ID di database kamu berupa angka (integer auto-increment)
-            $menu->id = (string) \Illuminate\Support\Str::uuid(); 
-            $menu->name = $request->input('name');
-            $menu->category = $request->input('category');
-            $menu->price = $request->input('price');
-            $menu->stock = $request->input('stock');
-            $menu->image = $imageUrl;
-            $menu->description = $request->input('description', 'Sajian premium kami.');
-            $menu->save();
-
-            return response()->json(['message' => 'Menu berhasil ditambahkan!', 'menu' => $menu], 201);
-
-        } catch (\Exception $e) {
-            // Ini akan mengembalikan pesan error asli ke browser/frontend
-            return response()->json([
-                'error' => true,
-                'message' => $e->getMessage()
-            ], 500);
-        }
-    }
-    // 2. Update Stok Menu
-    public function updateStock(Request $request, $id)
-    {
-        $request->validate([
-            'stock' => 'required|integer',
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+            'category' => ['required', Rule::in(self::CATEGORIES)],
+            'description' => 'nullable|string|max:500',
+            'price' => 'required|integer|min:0',
+            'stock' => 'required|integer|min:0',
+            'image' => 'nullable|string|max:500',
         ]);
 
-        $menu = Menu::find($id);
+        $menu = Menu::create($data + ['is_active' => true]);
+
+        return response()->json([
+            'message' => 'Menu berhasil ditambahkan',
+            'menu' => $this->format($menu),
+        ], 201);
+    }
+
+    // PUT /api/v1/menus/{id} (owner)
+    public function update(Request $request, string $id)
+    {
+        $menu = Menu::where('is_active', true)->find($id);
+
         if (!$menu) {
             return response()->json(['message' => 'Menu tidak ditemukan'], 404);
         }
 
-        $menu->stock = $request->stock;
-        $menu->save();
+        $data = $request->validate([
+            'name' => 'sometimes|required|string|max:100',
+            'category' => ['sometimes', 'required', Rule::in(self::CATEGORIES)],
+            'description' => 'nullable|string|max:500',
+            'price' => 'sometimes|required|integer|min:0',
+            'stock' => 'sometimes|required|integer|min:0',
+            'image' => 'nullable|string|max:500',
+        ]);
 
-        return response()->json(['message' => 'Stok berhasil diperbarui!', 'menu' => $menu]);
+        $menu->fill($data)->save();
+
+        return response()->json([
+            'message' => 'Menu berhasil diperbarui',
+            'menu' => $this->format($menu),
+        ]);
     }
 
-    // Update data menu lengkap (Termasuk Ganti Foto)
-    public function update(Request $request, $id)
+    // PATCH /api/v1/menus/{id}/stock (owner, kasir)
+    public function updateStock(Request $request, string $id)
     {
-        $menu = Menu::find($id);
+        $data = $request->validate([
+            'stock' => 'required|integer|min:0',
+        ]);
+
+        $menu = Menu::where('is_active', true)->find($id);
+
         if (!$menu) {
             return response()->json(['message' => 'Menu tidak ditemukan'], 404);
         }
 
-        $request->validate([
-            'name'     => 'sometimes|required|string',
-            'category' => 'sometimes|required|string',
-            'price'    => 'sometimes|required|numeric',
-            'stock'    => 'sometimes|required|integer',
-            'image'    => 'nullable|string',
-        ]);
-
-        if ($request->has('name')) $menu->name = $request->input('name');
-        if ($request->has('category')) $menu->category = $request->input('category');
-        if ($request->has('price')) $menu->price = $request->input('price');
-        if ($request->has('stock')) $menu->stock = $request->input('stock');
-        
-        if ($request->has('image')) {
-            $imageUrl = $request->input('image');
-            if (!empty($imageUrl)) {
-                $menu->image = $imageUrl;
-            }
-        }
-
+        $menu->stock = $data['stock'];
         $menu->save();
 
-        return response()->json(['message' => 'Menu berhasil diperbarui!', 'menu' => $menu]);
+        return response()->json([
+            'message' => 'Stok berhasil diperbarui',
+            'menu' => $this->format($menu),
+        ]);
+    }
+
+    // DELETE /api/v1/menus/{id} (owner) -> diarsipkan, bukan dihapus
+    public function destroy(string $id)
+    {
+        $menu = Menu::where('is_active', true)->find($id);
+
+        if (!$menu) {
+            return response()->json(['message' => 'Menu tidak ditemukan'], 404);
+        }
+
+        $menu->is_active = false;
+        $menu->save();
+
+        return response()->json(['message' => 'Menu berhasil diarsipkan']);
     }
 }

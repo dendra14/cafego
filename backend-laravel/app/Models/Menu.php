@@ -1,18 +1,21 @@
 <?php
+
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use MongoDB\Laravel\Eloquent\Model;
 
 class Menu extends Model
 {
-    use HasFactory;
+    protected $connection = 'mongodb';
+    protected $collection = 'menus';
 
-    // WAJIB DITAMBAHKAN: Memberi tahu Laravel bahwa ID berbentuk teks (UUID)
-    protected $keyType = 'string';
-    public $incrementing = false;
-    //Mematikan update kolom created_at & updated_at
-    public $timestamps = false;
+    protected $fillable = [
+        'name', 'category', 'description', 'price', 'stock', 'image', 'is_active',
+    ];
 
-    protected $fillable = ['id', 'name', 'category', 'price', 'stock', 'description', 'image'];
+    protected $casts = [
+        'price' => 'integer',
+        'stock' => 'integer',
+        'is_active' => 'boolean',
+    ];
 }

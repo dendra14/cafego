@@ -2,25 +2,22 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use MongoDB\Laravel\Eloquent\Model;
 
 class Order extends Model
 {
-    use HasFactory;
+    protected $connection = 'mongodb';
+    protected $collection = 'orders';
 
-    // Mendaftarkan kolom yang diizinkan untuk diisi secara otomatis (Mass Assignment)
     protected $fillable = [
-        'customer_name',
-        'table_number',
-        'payment_method',
-        'total_amount',
-        'status',
+        'order_code', 'customer_name', 'table_number', 'notes', 'items',
+        'total_amount', 'status', 'payment_id', 'expires_at', 'paid_at', 'completed_at',
     ];
 
-    // Relasi ke tabel order_items (Satu pesanan memiliki banyak rincian item)
-    public function items()
-    {
-        return $this->hasMany(OrderItem::class, 'order_id');
-    }
+    protected $casts = [
+        'total_amount' => 'integer',
+        'expires_at' => 'datetime',
+        'paid_at' => 'datetime',
+        'completed_at' => 'datetime',
+    ];
 }

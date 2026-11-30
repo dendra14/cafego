@@ -1,5 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "@/lib/api";
 
 interface Menu {
   id: string;
@@ -9,14 +11,30 @@ interface Menu {
   stock: number;
   description?: string;
   image?: string;
-  badge?: string;
+  badge?: string | null;
 }
 
 interface CartItem extends Menu {
   qty: number;
 }
 
+interface ActiveOrder {
+  order_code: string;
+  total_amount: number;
+  status: string;
+  payment?: {
+    qr_url?: string;
+    qr_string?: string;
+    expires_at?: string;
+  } | null;
+}
+
+const DEFAULT_IMAGE =
+  "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=500&h=400&fit=crop";
+
 export default function CustomerPage() {
+  const router = useRouter();
+
   const [menus, setMenus] = useState<Menu[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [currentCategory, setCurrentCategory] = useState("All menu");
@@ -27,20 +45,47 @@ export default function CustomerPage() {
   // State Input Pelanggan
   const [customerName, setCustomerName] = useState("");
   const [tableNumber, setTableNumber] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("qris");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
 
   // State Loading, Error, & Pop-up QRIS
   const [isLoading, setIsLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const [showQrisModal, setShowQrisModal] = useState(false);
+  const [activeOrder, setActiveOrder] = useState<ActiveOrder | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState(0);
 
+  // ---------- Muat data awal ----------
   useEffect(() => {
     fetchMenus();
 
     const savedCart = localStorage.getItem("cafego_cart");
     if (savedCart) {
-      setCart(JSON.parse(savedCart));
+      try {
+        setCart(JSON.parse(savedCart));
+      } catch {
+        localStorage.removeItem("cafego_cart");
+      }
+    }
+
+    // Pulihkan pesanan yang masih menunggu pembayaran (mis. setelah refresh)
+    const savedCode = localStorage.getItem("cafego_active_order");
+    if (savedCode) {
+      api(`/orders/${savedCode}`)
+        .then((o) => {
+          if (o.status === "menunggu_pembayaran") {
+            setActiveOrder({
+              order_code: o.order_code,
+              total_amount: o.total_amount,
+              status: o.status,
+              payment: o.payment,
+            });
+            setShowQrisModal(true);
+          } else {
+            localStorage.removeItem("cafego_active_order");
+          }
+        })
+        .catch(() => localStorage.removeItem("cafego_active_order"));
     }
   }, []);
 
@@ -57,75 +102,39 @@ export default function CustomerPage() {
     setErrorMsg("");
 
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/menus", {
-        next: { revalidate: 300 },
-      });
+      const res = await api("/menus?limit=100");
+      const list: Menu[] = (res.data || []).map((item: any) => ({
+        ...item,
+        description:
+          item.description ||
+          "Sajian premium kami yang dibuat dengan bahan-bahan pilihan.",
+        image: item.image || DEFAULT_IMAGE,
+        badge:
+          item.stock <= 0 ? "HABIS" : item.stock <= 5 ? "STOK MENIPIS" : null,
+      }));
 
-      if (!res.ok) {
-        throw new Error("Gagal terhubung ke server Laravel.");
+      if (list.length === 0) {
+        setErrorMsg("Belum ada menu yang tersedia.");
       }
+      setMenus(list);
 
-      const rawData = await res.json();
-
-      if (rawData.length === 0) {
-        setErrorMsg("Data menu kosong. Silahkan isi tabel menu di Supabase.");
-      } else {
-        const formatted = rawData.map((item: any) => {
-          let cat = item.category || "Coffee";
-          const nameLower = (item.name || "").toLowerCase();
-          const catLower = (item.category || "").toLowerCase();
-
-          // Pengelompokan Pintar Otomatis (Auto-Categorization)
-          if (
-            catLower === "minuman" ||
-            catLower === "drink" ||
-            catLower === "drinks"
-          ) {
-            if (
-              nameLower.includes("kopi") ||
-              nameLower.includes("coffee") ||
-              nameLower.includes("espresso") ||
-              nameLower.includes("macchiato") ||
-              nameLower.includes("latte") ||
-              nameLower.includes("americano")
-            ) {
-              cat = "Coffee";
-            } else {
-              cat = "Non Coffee";
-            }
-          } else if (catLower === "makanan" || catLower === "food") {
-            if (
-              nameLower.includes("cake") ||
-              nameLower.includes("croissant") ||
-              nameLower.includes("pastry") ||
-              nameLower.includes("roti") ||
-              nameLower.includes("donut") ||
-              nameLower.includes("cheesecake")
-            ) {
-              cat = "Pastries";
-            } else {
-              cat = "Food";
-            }
-          }
-
-          return {
-            ...item,
-            category: cat,
-            description:
-              item.description ||
-              "Sajian premium kami yang dibuat dengan bahan-bahan pilihan.",
-            image:
-              item.image ||
-              "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=500&h=400&fit=crop",
-            badge: item.stock <= 5 ? "STOK MENIPIS" : null,
-          };
-        });
-        setMenus(formatted);
-      }
+      // Samakan keranjang dengan data terbaru (harga, stok, menu yang sudah dihapus)
+      setCart((prev) =>
+        prev
+          .map((c) => {
+            const fresh = list.find((m) => m.id === c.id);
+            if (!fresh) return null;
+            return {
+              ...fresh,
+              qty: Math.min(c.qty, fresh.stock),
+            };
+          })
+          .filter((c): c is CartItem => c !== null && c.qty > 0),
+      );
     } catch (error) {
       console.error(error);
       setErrorMsg(
-        "Koneksi terputus. Pastikan server Laravel (php artisan serve) sedang menyala."
+        "Koneksi terputus. Pastikan server Laravel (php artisan serve) sedang menyala.",
       );
     } finally {
       setIsLoading(false);
@@ -163,6 +172,7 @@ export default function CustomerPage() {
     return matchCategory && matchSearch;
   });
 
+  // ---------- Keranjang ----------
   const addToCart = (menu: Menu) => {
     if (menu.stock <= 0) return alert("Maaf, stok menu ini habis!");
     setCart((prevCart) => {
@@ -173,7 +183,7 @@ export default function CustomerPage() {
           return prevCart;
         }
         return prevCart.map((c) =>
-          c.id === menu.id ? { ...c, qty: c.qty + 1 } : c
+          c.id === menu.id ? { ...c, qty: c.qty + 1 } : c,
         );
       }
       return [...prevCart, { ...menu, qty: 1 }];
@@ -187,73 +197,128 @@ export default function CustomerPage() {
           .map((item) => {
             if (item.id === id) {
               const newQty = item.qty + delta;
+              if (newQty > item.stock) return item;
               return newQty > 0 ? { ...item, qty: newQty } : null;
             }
             return item;
           })
-          .filter(Boolean) as CartItem[]
+          .filter(Boolean) as CartItem[],
     );
   };
 
   const totalAmount = cart.reduce(
     (sum, item) => sum + item.price * item.qty,
-    0
+    0,
   );
   const totalItemsCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const formatRp = (num: number) => "Rp " + num.toLocaleString("id-ID");
+  const formatTime = (s: number) =>
+    `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
+  // ---------- Checkout & QRIS ----------
   const processCheckout = async () => {
+    setCheckoutError("");
+
     if (!customerName.trim() || !tableNumber.trim()) {
-      alert("Tolong isi Nama dan Nomor Meja terlebih dahulu ya!");
+      setCheckoutError("Isi nama dan nomor meja terlebih dahulu.");
       return;
     }
 
-    if (paymentMethod === "qris") {
-      setShowQrisModal(true);
-      return;
-    }
-
-    executeOrderSubmission();
-  };
-
-  const executeOrderSubmission = async () => {
     setIsSubmitting(true);
-
-    const orderData = {
-      customer_name: customerName,
-      table_number: tableNumber,
-      payment_method: paymentMethod,
-      total_amount: totalAmount,
-      items: cart.map((item) => ({
-        menu_id: item.id,
-        quantity: item.qty,
-        price: item.price,
-      })),
-    };
-
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/orders", {
+      // Harga & total dihitung server; frontend hanya mengirim menu_id dan jumlah
+      const res = await api("/orders", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(orderData),
+        body: JSON.stringify({
+          customer_name: customerName.trim(),
+          table_number: tableNumber.trim(),
+          items: cart.map((item) => ({
+            menu_id: item.id,
+            quantity: item.qty,
+          })),
+        }),
       });
 
-      if (response.ok) {
-        alert("Pesanan berhasil dibuat! Silakan tunggu di meja Anda.");
-        setCart([]);
-        setCustomerName("");
-        setTableNumber("");
-        setIsCartOpen(false);
-        setShowQrisModal(false);
-        fetchMenus();
-      } else {
-        alert("Gagal membuat pesanan. Silakan coba lagi.");
-      }
-    } catch (error) {
-      alert("Terjadi kesalahan koneksi saat memproses pesanan.");
+      localStorage.setItem("cafego_active_order", res.order_code);
+      setActiveOrder(res);
+      setIsCartOpen(false);
+      setShowQrisModal(true);
+      fetchMenus();
+    } catch (err: any) {
+      setCheckoutError(
+        err.message || "Gagal membuat pesanan. Silakan coba lagi.",
+      );
+      fetchMenus();
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  // Cek status pembayaran setiap 3 detik selama modal QRIS terbuka
+  useEffect(() => {
+    if (
+      !showQrisModal ||
+      !activeOrder ||
+      activeOrder.status !== "menunggu_pembayaran"
+    )
+      return;
+
+    const code = activeOrder.order_code;
+
+    const poll = setInterval(async () => {
+      try {
+        const o = await api(`/orders/${code}`);
+        if (o.status !== "menunggu_pembayaran") {
+          setActiveOrder((prev) =>
+            prev ? { ...prev, status: o.status } : prev,
+          );
+          localStorage.removeItem("cafego_active_order");
+
+          if (o.status === "dibayar") {
+            setCart([]);
+            setCustomerName("");
+            setTableNumber("");
+          }
+          fetchMenus();
+        }
+      } catch {
+        // koneksi sesaat putus: coba lagi pada putaran berikutnya
+      }
+    }, 3000);
+
+    return () => clearInterval(poll);
+  }, [showQrisModal, activeOrder?.order_code, activeOrder?.status]);
+
+  // Hitung mundur batas waktu pembayaran
+  useEffect(() => {
+    const exp = activeOrder?.payment?.expires_at;
+    if (!exp || activeOrder?.status !== "menunggu_pembayaran") return;
+
+    const tick = () =>
+      setSecondsLeft(
+        Math.max(0, Math.floor((new Date(exp).getTime() - Date.now()) / 1000)),
+      );
+    tick();
+    const t = setInterval(tick, 1000);
+    return () => clearInterval(t);
+  }, [activeOrder?.payment?.expires_at, activeOrder?.status]);
+
+  const closeQrisModal = () => {
+    localStorage.removeItem("cafego_active_order");
+    setShowQrisModal(false);
+    setActiveOrder(null);
+    fetchMenus();
+  };
+
+  const cancelActiveOrder = async () => {
+    if (!activeOrder) return;
+    if (!confirm("Batalkan pesanan ini?")) return;
+    try {
+      await api(`/orders/${activeOrder.order_code}/cancel`, { method: "POST" });
+    } catch {
+      // jika sudah dibayar/kedaluwarsa, status akan terbaca pada pengecekan berikutnya
+    }
+    closeQrisModal();
   };
 
   return (
@@ -328,7 +393,7 @@ export default function CustomerPage() {
 
         {/* TAMPILAN GRID MENU */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 min-h-[300px]">
-          {isLoading ? (
+          {isLoading && menus.length === 0 ? (
             <div className="col-span-full flex flex-col items-center justify-center py-20 text-gray-400">
               <p className="font-bold text-lg animate-pulse">
                 Memuat menu lezat untukmu...
@@ -354,7 +419,13 @@ export default function CustomerPage() {
                 className="bg-white rounded-[2rem] p-4 shadow-sm hover:shadow-lg transition-all duration-300 relative group flex flex-col h-full border border-gray-50"
               >
                 {item.badge && (
-                  <span className="absolute top-4 left-4 bg-white/90 backdrop-blur text-[#3e2723] text-[10px] font-bold px-3 py-1.5 rounded-full shadow-sm z-10">
+                  <span
+                    className={`absolute top-4 left-4 backdrop-blur text-[10px] font-bold px-3 py-1.5 rounded-full shadow-sm z-10 ${
+                      item.stock <= 0
+                        ? "bg-red-500 text-white"
+                        : "bg-white/90 text-[#3e2723]"
+                    }`}
+                  >
                     {item.badge}
                   </span>
                 )}
@@ -363,7 +434,9 @@ export default function CustomerPage() {
                   <img
                     src={item.image}
                     alt={item.name}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                    className={`w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ${
+                      item.stock <= 0 ? "grayscale opacity-70" : ""
+                    }`}
                   />
                 </div>
 
@@ -474,25 +547,27 @@ export default function CustomerPage() {
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Masukkan Nama Anda"
+                    maxLength={100}
                     className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-[#a77b5a] outline-none text-sm font-bold text-[#3e2723]"
                   />
-                  <div className="flex gap-3">
-                    <input
-                      type="text"
-                      value={tableNumber}
-                      onChange={(e) => setTableNumber(e.target.value)}
-                      placeholder="Nomor Meja"
-                      className="w-1/2 px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-[#a77b5a] outline-none text-sm font-bold text-[#3e2723]"
-                    />
-                    <select
-                      value={paymentMethod}
-                      onChange={(e) => setPaymentMethod(e.target.value)}
-                      className="w-1/2 px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-[#a77b5a] outline-none text-sm font-bold text-[#3e2723] bg-white"
-                    >
-                      <option value="qris">Bayar QRIS</option>
-                      <option value="kasir">Di Kasir</option>
-                    </select>
-                  </div>
+                  <input
+                    type="text"
+                    value={tableNumber}
+                    onChange={(e) => setTableNumber(e.target.value)}
+                    placeholder="Nomor Meja"
+                    maxLength={20}
+                    className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-[#a77b5a] outline-none text-sm font-bold text-[#3e2723]"
+                  />
+                  <p className="text-xs text-gray-500">
+                    Pembayaran melalui QRIS. Pesanan diteruskan ke kasir setelah
+                    pembayaran berhasil.
+                  </p>
+                </div>
+              )}
+
+              {checkoutError && (
+                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  {checkoutError}
                 </div>
               )}
 
@@ -513,58 +588,118 @@ export default function CustomerPage() {
                     : "bg-gray-400"
                 }`}
               >
-                {isSubmitting ? "Memproses..." : "Pesan"}
+                {isSubmitting ? "Memproses..." : "Bayar dengan QRIS"}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* MODAL QRIS INTERAKTIF */}
-      {showQrisModal && (
+      {/* MODAL QRIS */}
+      {showQrisModal && activeOrder && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-sm rounded-[2rem] p-6 text-center space-y-4 shadow-2xl animate-in fade-in zoom-in duration-200">
-            <h3 className="font-serif font-bold text-2xl text-[#3e2723]">
-              Scan QRIS Pembayaran
-            </h3>
-            <p className="text-xs text-gray-500">
-              Silakan scan QR di bawah ini menggunakan m-Banking atau E-Wallet Anda.
-            </p>
+            {activeOrder.status === "menunggu_pembayaran" && (
+              <>
+                <h3 className="font-serif font-bold text-2xl text-[#3e2723]">
+                  Scan QRIS Pembayaran
+                </h3>
+                <p className="text-xs text-gray-500">
+                  Scan dengan m-Banking atau E-Wallet Anda. Halaman ini otomatis
+                  berubah setelah pembayaran berhasil.
+                </p>
 
-            <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100 flex justify-center">
-              <img
-                src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=CafeGo-QRIS-Payment-Simulation"
-                alt="QRIS Code"
-                className="w-48 h-48 object-contain rounded-lg"
-              />
-            </div>
+                <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100 flex justify-center">
+                  {activeOrder.payment?.qr_url ? (
+                    <img
+                      src={activeOrder.payment.qr_url}
+                      alt="Kode QRIS"
+                      className="w-48 h-48 object-contain rounded-lg"
+                    />
+                  ) : (
+                    <p className="text-sm text-gray-500 py-16">
+                      QR belum tersedia
+                    </p>
+                  )}
+                </div>
 
-            <div className="bg-[#fbf7f3] p-3 rounded-2xl border border-[#ebdccc]">
-              <p className="text-[10px] font-bold text-[#a77b5a] uppercase tracking-wider">
-                Total Tagihan
-              </p>
-              <p className="text-xl font-black text-[#3e2723]">
-                {formatRp(totalAmount)}
-              </p>
-            </div>
+                <div className="bg-[#fbf7f3] p-3 rounded-2xl border border-[#ebdccc] space-y-1">
+                  <p className="text-[10px] font-bold text-[#a77b5a] uppercase tracking-wider">
+                    Total Tagihan
+                  </p>
+                  <p className="text-xl font-black text-[#3e2723]">
+                    {formatRp(activeOrder.total_amount)}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    Kode pesanan: <b>{activeOrder.order_code}</b>
+                  </p>
+                  <p className="text-sm font-bold text-red-600">
+                    Bayar dalam {formatTime(secondsLeft)}
+                  </p>
+                </div>
 
-            <div className="flex gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowQrisModal(false)}
-                className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 rounded-xl font-bold transition text-sm"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={executeOrderSubmission}
-                disabled={isSubmitting}
-                className="flex-1 bg-[#3e2723] hover:bg-[#a77b5a] text-white py-3 rounded-xl font-bold transition shadow-lg text-sm"
-              >
-                {isSubmitting ? "Memproses..." : "Sudah Bayar"}
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={cancelActiveOrder}
+                  className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 rounded-xl font-bold transition text-sm"
+                >
+                  Batalkan Pesanan
+                </button>
+              </>
+            )}
+
+            {["dibayar", "diproses", "selesai"].includes(
+              activeOrder.status,
+            ) && (
+              <>
+                <div className="text-5xl">✅</div>
+                <h3 className="font-serif font-bold text-2xl text-[#3e2723]">
+                  Pembayaran Berhasil
+                </h3>
+                <p className="text-sm text-gray-600">
+                  Pesanan <b>{activeOrder.order_code}</b> sudah diteruskan ke
+                  kasir. Simpan kode ini untuk memantau pesananmu.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={closeQrisModal}
+                    className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 rounded-xl font-bold text-sm"
+                  >
+                    Tutup
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      router.push(`/pesanan/${activeOrder.order_code}`)
+                    }
+                    className="flex-1 bg-[#3e2723] hover:bg-[#a77b5a] text-white py-3 rounded-xl font-bold text-sm"
+                  >
+                    Pantau Pesanan
+                  </button>
+                </div>
+              </>
+            )}
+
+            {["kedaluwarsa", "dibatalkan"].includes(activeOrder.status) && (
+              <>
+                <div className="text-5xl">⌛</div>
+                <h3 className="font-serif font-bold text-2xl text-[#3e2723]">
+                  Pesanan {activeOrder.status}
+                </h3>
+                <p className="text-sm text-gray-600">
+                  Pembayaran tidak diterima. Stok sudah dikembalikan, silakan
+                  pesan lagi.
+                </p>
+                <button
+                  type="button"
+                  onClick={closeQrisModal}
+                  className="w-full bg-[#3e2723] text-white py-3 rounded-xl font-bold text-sm"
+                >
+                  Tutup
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}

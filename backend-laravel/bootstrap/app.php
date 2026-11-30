@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -11,12 +14,22 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware) {
-        // Tambahkan baris ini untuk mengizinkan akses CORS dari Frontend
-        $middleware->validateCsrfTokens(except: [
-            'api/*',
-        ]);
-    })
-    ->withExceptions(function (Exceptions $exceptions) {
-        //
-    })->create();
+   ->withMiddleware(function (Middleware $middleware) {
+    $middleware->alias([
+        'role' => RoleMiddleware::class,
+    ]);
+
+    // Jangan redirect ke route 'login' (tidak ada di API)
+    $middleware->redirectGuestsTo(fn ($request) => null);
+})
+->withExceptions(function (Exceptions $exceptions) {
+    $exceptions->shouldRenderJsonWhen(function ($request, $e) {
+        return $request->is('api/*') || $request->expectsJson();
+    });
+
+    $exceptions->render(function (AuthenticationException $e, Request $request) {
+        if ($request->is('api/*')) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+    });
+})->create();

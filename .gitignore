@@ -3,4 +3,4 @@
 !.env.example
 node_modules/
 vendor/
-.next/
+.next/git

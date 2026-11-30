@@ -1,37 +1,51 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\OrderController;
-use App\Http\Controllers\MenuController; // Sesuaikan jika controllermu bernama lain
-
-Route::get('/menus', [MenuController::class, 'index']);
-Route::post('/menus', [MenuController::class, 'store']);
-Route::patch('/menus/{id}/stock', [MenuController::class, 'updateStock']);
-Route::match(['put', 'patch'], '/menus/{id}', [MenuController::class, 'update']);
-
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
-
-// Rute untuk Customer membuat pesanan
-Route::post('/orders', [OrderController::class, 'store']);
-
-// Rute untuk Kasir
-Route::get('/orders', [OrderController::class, 'index']); // Kasir melihat antrean
-Route::put('/orders/{id}/selesai', [OrderController::class, 'markAsDone']); // Kasir menandai selesai
-
-// Ambil daftar menu (Asumsi sudah ada dan berfungsi)
-Route::get('/menus', [MenuController::class, 'index']);
-
-// 3 Rute WAJIB untuk fitur pemesanan CafeGo
-Route::post('/orders', [OrderController::class, 'store']); // Untuk Customer membuat pesanan
-Route::get('/orders', [OrderController::class, 'index']);  // Untuk Kasir/Owner melihat pesanan
-Route::put('/orders/{id}/selesai', [OrderController::class, 'markAsDone']); // INI YANG BARU: Untuk Kasir menyelesaikan pesanan
-
-Route::get('/orders/all', [OrderController::class, 'allOrders']);
-
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MenuController;
+use App\Http\Controllers\OrderController;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schedule;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\DashboardController;
 
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Schedule::command('orders:expire')->everyMinute();
+
+Route::prefix('v1')->group(function () {
+
+    // ===== PUBLIK =====
+    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+
+    Route::get('/menus', [MenuController::class, 'index']);
+    Route::get('/menus/{id}', [MenuController::class, 'show']);
+
+    Route::post('/orders', [OrderController::class, 'store'])->middleware('throttle:20,1');
+    Route::get('/orders/{orderCode}', [OrderController::class, 'show'])
+        ->where('orderCode', 'CG-[0-9]{8}-[0-9]{4}');
+    Route::post('/orders/{orderCode}/cancel', [OrderController::class, 'cancel'])
+        ->where('orderCode', 'CG-[0-9]{8}-[0-9]{4}');
+            Route::post('/payments/notification', [PaymentController::class, 'notification']);
+
+    // ===== WAJIB LOGIN =====
+    Route::middleware('auth:api')->group(function () {
+        Route::get('/auth/me', [AuthController::class, 'me']);
+        Route::post('/auth/logout', [AuthController::class, 'logout']);
+
+        // Owner + Kasir
+        Route::middleware('role:owner,kasir')->group(function () {
+            Route::patch('/menus/{id}/stock', [MenuController::class, 'updateStock']);
+            Route::get('/orders', [OrderController::class, 'index']);
+            Route::patch('/orders/{id}/status', [OrderController::class, 'updateStatus']);
+        });
+
+        // Owner saja
+        Route::middleware('role:owner')->group(function () {
+            Route::post('/auth/register', [AuthController::class, 'register']);
+            Route::post('/menus', [MenuController::class, 'store']);
+            Route::put('/menus/{id}', [MenuController::class, 'update']);
+            Route::delete('/menus/{id}', [MenuController::class, 'destroy']);
+                        Route::get('/dashboard/summary', [DashboardController::class, 'summary']);
+            Route::get('/dashboard/revenue', [DashboardController::class, 'revenue']);
+            Route::get('/dashboard/topmenus', [DashboardController::class, 'topMenus']);
+        });
+    });
+});
