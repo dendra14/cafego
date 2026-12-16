@@ -1,14 +1,11 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schedule;
 use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\DashboardController;
-
-Schedule::command('orders:expire')->everyMinute();
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
 
@@ -23,7 +20,8 @@ Route::prefix('v1')->group(function () {
         ->where('orderCode', 'CG-[0-9]{8}-[0-9]{4}');
     Route::post('/orders/{orderCode}/cancel', [OrderController::class, 'cancel'])
         ->where('orderCode', 'CG-[0-9]{8}-[0-9]{4}');
-            Route::post('/payments/notification', [PaymentController::class, 'notification']);
+
+    Route::post('/payments/notification', [PaymentController::class, 'notification']);
 
     // ===== WAJIB LOGIN =====
     Route::middleware('auth:api')->group(function () {
@@ -40,12 +38,15 @@ Route::prefix('v1')->group(function () {
         // Owner saja
         Route::middleware('role:owner')->group(function () {
             Route::post('/auth/register', [AuthController::class, 'register']);
+
             Route::post('/menus', [MenuController::class, 'store']);
             Route::put('/menus/{id}', [MenuController::class, 'update']);
             Route::delete('/menus/{id}', [MenuController::class, 'destroy']);
-                        Route::get('/dashboard/summary', [DashboardController::class, 'summary']);
+
+            Route::get('/dashboard/summary', [DashboardController::class, 'summary']);
             Route::get('/dashboard/revenue', [DashboardController::class, 'revenue']);
             Route::get('/dashboard/topmenus', [DashboardController::class, 'topMenus']);
+            Route::get('/dashboard/report', [DashboardController::class, 'report']);
         });
     });
 });

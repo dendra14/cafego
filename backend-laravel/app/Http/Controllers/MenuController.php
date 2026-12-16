@@ -11,9 +11,21 @@ class MenuController extends Controller
 {
     private const CATEGORIES = ['Coffee', 'Non Coffee', 'Pastries', 'Food'];
 
-    private function format(Menu $menu): array
+    // Harga pokok (HPP) hanya boleh dilihat Owner. Customer & Kasir tidak menerimanya.
+    private function canSeeCost(): bool
     {
-        return [
+        try {
+            $user = auth('api')->user();
+        } catch (\Throwable $e) {
+            return false;
+        }
+
+        return $user && $user->role === 'owner';
+    }
+
+    private function format(Menu $menu, bool $withCost = false): array
+    {
+        $data = [
             'id' => (string) $menu->getKey(),
             'name' => $menu->name,
             'category' => $menu->category,
@@ -23,6 +35,12 @@ class MenuController extends Controller
             'image' => $menu->image,
             'is_active' => (bool) $menu->is_active,
         ];
+
+        if ($withCost) {
+            $data['cost'] = (int) ($menu->cost ?? 0);
+        }
+
+        return $data;
     }
 
     // GET /api/v1/menus?search=&category=&sort=&page=&limit=
@@ -36,6 +54,7 @@ class MenuController extends Controller
             'limit' => 'nullable|integer|min:1|max:100',
         ]);
 
+        $withCost = $this->canSeeCost();
         $query = Menu::where('is_active', true);
 
         if ($search = $request->query('search')) {
@@ -56,7 +75,7 @@ class MenuController extends Controller
         $paginator = $query->paginate((int) $request->query('limit', 20));
 
         return response()->json([
-            'data' => collect($paginator->items())->map(fn ($m) => $this->format($m))->values(),
+            'data' => collect($paginator->items())->map(fn ($m) => $this->format($m, $withCost))->values(),
             'meta' => [
                 'page' => $paginator->currentPage(),
                 'limit' => $paginator->perPage(),
@@ -75,7 +94,7 @@ class MenuController extends Controller
             return response()->json(['message' => 'Menu tidak ditemukan'], 404);
         }
 
-        return response()->json($this->format($menu));
+        return response()->json($this->format($menu, $this->canSeeCost()));
     }
 
     // POST /api/v1/menus (owner)
@@ -86,6 +105,7 @@ class MenuController extends Controller
             'category' => ['required', Rule::in(self::CATEGORIES)],
             'description' => 'nullable|string|max:500',
             'price' => 'required|integer|min:0',
+            'cost' => 'required|integer|min:0',
             'stock' => 'required|integer|min:0',
             'image' => 'nullable|string|max:500',
         ]);
@@ -94,7 +114,7 @@ class MenuController extends Controller
 
         return response()->json([
             'message' => 'Menu berhasil ditambahkan',
-            'menu' => $this->format($menu),
+            'menu' => $this->format($menu, $this->canSeeCost()),
         ], 201);
     }
 
@@ -112,6 +132,7 @@ class MenuController extends Controller
             'category' => ['sometimes', 'required', Rule::in(self::CATEGORIES)],
             'description' => 'nullable|string|max:500',
             'price' => 'sometimes|required|integer|min:0',
+            'cost' => 'sometimes|required|integer|min:0',
             'stock' => 'sometimes|required|integer|min:0',
             'image' => 'nullable|string|max:500',
         ]);
@@ -120,7 +141,7 @@ class MenuController extends Controller
 
         return response()->json([
             'message' => 'Menu berhasil diperbarui',
-            'menu' => $this->format($menu),
+            'menu' => $this->format($menu, $this->canSeeCost()),
         ]);
     }
 
@@ -142,7 +163,7 @@ class MenuController extends Controller
 
         return response()->json([
             'message' => 'Stok berhasil diperbarui',
-            'menu' => $this->format($menu),
+            'menu' => $this->format($menu, $this->canSeeCost()),
         ]);
     }
 

@@ -10,11 +10,12 @@ class Menu extends Model
     protected $collection = 'menus';
 
     protected $fillable = [
-        'name', 'category', 'description', 'price', 'stock', 'image', 'is_active',
+        'name', 'category', 'description', 'price', 'cost', 'stock', 'image', 'is_active',
     ];
 
     protected $casts = [
         'price' => 'integer',
+        'cost' => 'integer',
         'stock' => 'integer',
         'is_active' => 'boolean',
     ];

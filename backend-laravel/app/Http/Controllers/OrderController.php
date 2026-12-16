@@ -78,7 +78,7 @@ class OrderController extends Controller
             $requested[$row['menu_id']] = ($requested[$row['menu_id']] ?? 0) + (int) $row['quantity'];
         }
 
-        // Harga & nama SELALU dari database (bukan dari client)
+        // Harga, harga pokok & nama SELALU dari database (bukan dari client)
         $items = [];
         $total = 0;
         foreach ($requested as $menuId => $qty) {
@@ -92,6 +92,7 @@ class OrderController extends Controller
                 'menu_id' => new ObjectId($menuId),
                 'name' => $menu->name,
                 'price' => (int) $menu->price,
+                'cost' => (int) ($menu->cost ?? 0), // snapshot harga pokok (HPP) saat pesanan dibuat
                 'quantity' => $qty,
                 'subtotal' => $subtotal,
             ];
