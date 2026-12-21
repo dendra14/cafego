@@ -45,6 +45,7 @@ export default function CustomerPage() {
   // State Input Pelanggan
   const [customerName, setCustomerName] = useState("");
   const [tableNumber, setTableNumber] = useState("");
+  const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
 
@@ -232,6 +233,7 @@ export default function CustomerPage() {
         body: JSON.stringify({
           customer_name: customerName.trim(),
           table_number: tableNumber.trim(),
+          notes: notes.trim(),
           items: cart.map((item) => ({
             menu_id: item.id,
             quantity: item.qty,
@@ -278,6 +280,7 @@ export default function CustomerPage() {
             setCart([]);
             setCustomerName("");
             setTableNumber("");
+            setNotes("");
           }
           fetchMenus();
         }
@@ -557,6 +560,14 @@ export default function CustomerPage() {
                     placeholder="Nomor Meja"
                     maxLength={20}
                     className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-[#a77b5a] outline-none text-sm font-bold text-[#3e2723]"
+                  />
+                  <textarea
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Catatan (opsional), mis. kopi tanpa gula"
+                    maxLength={300}
+                    rows={2}
+                    className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-[#a77b5a] outline-none text-sm text-[#3e2723] resize-none"
                   />
                   <p className="text-xs text-gray-500">
                     Pembayaran melalui QRIS. Pesanan diteruskan ke kasir setelah

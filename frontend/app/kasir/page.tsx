@@ -17,6 +17,7 @@ interface Order {
   order_code: string;
   customer_name: string;
   table_number: string;
+  notes?: string;
   total_amount: number;
   status: string;
   created_at: string;
@@ -260,6 +261,11 @@ export default function KasirPOS() {
                     </p>
                   </div>
                 </div>
+                {selectedOrder.notes && (
+                  <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                    <span className="font-bold">Catatan:</span> {selectedOrder.notes}
+                  </div>
+                )}
               </div>
 
               <div className="flex-1 overflow-y-auto space-y-3">

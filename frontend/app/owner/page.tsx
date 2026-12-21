@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState, useRef, useCallback } from "react";
-import { useRouter } from "next/navigation";
-import { api, logout } from "@/lib/api";
+import { api } from "@/lib/api";
 import { useAuthGuard } from "@/lib/useAuthGuard";
+import OwnerHeader from "./OwnerHeader";
 
 interface Menu {
   id: string;
@@ -143,7 +143,6 @@ const marginHint = (price: number, cost: number) => {
 
 export default function OwnerDashboard() {
   const ready = useAuthGuard(["owner"]);
-  const router = useRouter();
 
   const [menus, setMenus] = useState<Menu[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -365,21 +364,12 @@ export default function OwnerDashboard() {
       {/* ================= TAMPILAN LAYAR ================= */}
       <div className="print:hidden min-h-screen bg-slate-50 font-sans text-slate-800">
         {/* Header */}
-        <header className="bg-white border-b border-slate-100 px-6 py-4 flex justify-between items-center sticky top-0 z-30">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-[#3e2723] rounded-xl flex items-center justify-center text-white text-lg">
-              ☕
-            </div>
-            <div>
-              <h1 className="font-bold text-gray-800 text-lg leading-none">
-                CafeGo
-              </h1>
-              <p className="text-xs text-gray-500">Panel Owner</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
+        <OwnerHeader subtitle="Panel Owner" />
+
+        <div className="max-w-7xl mx-auto p-6 md:p-8 space-y-8">
+          <div className="flex items-center justify-end gap-3 -mb-4">
             {lastUpdated && (
-              <p className="text-xs text-slate-400 hidden sm:block">
+              <p className="text-xs text-slate-400">
                 Update: {lastUpdated.toLocaleTimeString("id-ID")}
               </p>
             )}
@@ -390,22 +380,7 @@ export default function OwnerDashboard() {
               </span>
               <span className="text-xs font-bold text-green-600">Live</span>
             </span>
-            <button
-              onClick={() => router.push("/")}
-              className="text-sm px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium"
-            >
-              Menu Customer
-            </button>
-            <button
-              onClick={logout}
-              className="text-sm px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-medium"
-            >
-              Keluar
-            </button>
           </div>
-        </header>
-
-        <div className="max-w-7xl mx-auto p-6 md:p-8 space-y-8">
           {/* KARTU ANALITIK */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition">

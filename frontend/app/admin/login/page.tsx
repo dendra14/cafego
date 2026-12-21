@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { api } from "@/lib/api";
 
 export default function AdminLoginPage() {
@@ -23,7 +24,8 @@ export default function AdminLoginPage() {
       localStorage.setItem("token", data.token);
       localStorage.setItem("role", data.user.role);
       router.push(data.user.role === "owner" ? "/owner" : "/kasir");
-    } catch (err: any) {
+    } catch (e: unknown) {
+      const err = e as { status?: number; message: string };
       if (err.status === 429)
         setError("Terlalu banyak percobaan. Coba lagi sebentar lagi.");
       else if (err.status === undefined)
@@ -99,6 +101,13 @@ export default function AdminLoginPage() {
         >
           {loading ? "Memproses..." : "Masuk"}
         </button>
+
+        <Link
+          href="/admin/lupa-password"
+          className="mt-4 block text-center text-sm font-medium text-amber-800 hover:underline"
+        >
+          Lupa password?
+        </Link>
       </form>
     </div>
   );
