@@ -34,10 +34,9 @@ class MidtransService
 
     $data = $response->json() ?? [];
 
-    // Log respons asli Midtrans supaya bisa didiagnosis
-    \Log::error('Midtrans response: ' . json_encode($data));
-
     if (!in_array($data['status_code'] ?? null, ['200', '201'], true)) {
+        // Log respons asli Midtrans hanya saat gagal, supaya bisa didiagnosis
+        \Log::error('Midtrans charge gagal: ' . json_encode($data));
         throw new \RuntimeException('Midtrans: ' . ($data['status_message'] ?? 'gagal membuat QRIS'));
     }
 

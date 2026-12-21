@@ -11,6 +11,11 @@ class RoleMiddleware
     {
         $user = auth('api')->user();
 
+        // Akun yang dinonaktifkan Owner langsung kehilangan akses walau token lamanya belum kedaluwarsa
+        if ($user && !$user->is_active) {
+            return response()->json(['message' => 'Akun dinonaktifkan.'], 403);
+        }
+
         if (!$user || !in_array($user->role, $roles, true)) {
             return response()->json(['message' => 'Anda tidak memiliki akses.'], 403);
         }
