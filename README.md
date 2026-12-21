@@ -68,7 +68,7 @@ cd backend-laravel
 php artisan test
 ```
 
-45 feature test (PHPUnit) mencakup skenario **TC-01 s/d TC-16** pada dokumen SRS/SDS, ditambah uji
+47 feature test (PHPUnit) mencakup skenario **TC-01 s/d TC-16** pada dokumen SRS/SDS, ditambah uji
 keamanan (NoSQL injection, XSS, otorisasi role, akun nonaktif, kebocoran HPP). Test memakai database
 terpisah **`cafego_test`** (dengan pengaman: test berhenti bila nama database tidak berakhiran `_test`)
 dan memalsukan Midtrans (`Http::fake`), sehingga data asli dan transaksi sandbox tidak tersentuh.
