@@ -174,22 +174,45 @@ export default function CustomerPage() {
   });
 
   // ---------- Keranjang ----------
-  const addToCart = (menu: Menu) => {
+  const qtyInCart = (id: string) => cart.find((c) => c.id === id)?.qty ?? 0;
+
+  // Tambah `qty` porsi ke keranjang, dibatasi stok yang tersedia
+  const addToCart = (menu: Menu, qty = 1) => {
     if (menu.stock <= 0) return alert("Maaf, stok menu ini habis!");
+    if (qtyInCart(menu.id) + qty > menu.stock) {
+      return alert("Mencapai batas maksimal stok!");
+    }
     setCart((prevCart) => {
       const existing = prevCart.find((c) => c.id === menu.id);
       if (existing) {
-        if (existing.qty >= menu.stock) {
-          alert("Mencapai batas maksimal stok!");
-          return prevCart;
-        }
         return prevCart.map((c) =>
-          c.id === menu.id ? { ...c, qty: c.qty + 1 } : c,
+          c.id === menu.id ? { ...c, qty: c.qty + qty } : c,
         );
       }
-      return [...prevCart, { ...menu, qty: 1 }];
+      return [...prevCart, { ...menu, qty }];
     });
   };
+
+  // ---------- Detail menu (FR-008) ----------
+  const [detailMenu, setDetailMenu] = useState<Menu | null>(null);
+  const [detailQty, setDetailQty] = useState(1);
+
+  const openDetail = (menu: Menu) => {
+    setDetailMenu(menu);
+    setDetailQty(1);
+  };
+
+  const closeDetail = () => setDetailMenu(null);
+
+  // Tutup modal detail dengan tombol Escape
+  useEffect(() => {
+    if (!detailMenu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDetailMenu(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [detailMenu]);
 
   const updateQty = (id: string, delta: number) => {
     setCart(
@@ -419,7 +442,14 @@ export default function CustomerPage() {
             filteredMenus.map((item) => (
               <div
                 key={item.id}
-                className="bg-white rounded-[2rem] p-4 shadow-sm hover:shadow-lg transition-all duration-300 relative group flex flex-col h-full border border-gray-50"
+                role="button"
+                tabIndex={0}
+                onClick={() => openDetail(item)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") openDetail(item);
+                }}
+                aria-label={`Lihat detail ${item.name}`}
+                className="bg-white rounded-[2rem] p-4 shadow-sm hover:shadow-lg transition-all duration-300 relative group flex flex-col h-full border border-gray-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-cafe-accent"
               >
                 {item.badge && (
                   <span
@@ -461,7 +491,12 @@ export default function CustomerPage() {
                       {formatRp(item.price)}
                     </span>
                     <button
-                      onClick={() => addToCart(item)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        addToCart(item);
+                      }}
+                      onKeyDown={(e) => e.stopPropagation()}
+                      aria-label={`Tambah ${item.name} ke keranjang`}
                       disabled={item.stock <= 0}
                       className={`w-11 h-11 rounded-full flex items-center justify-center transition-all shadow-sm ${
                         item.stock > 0
@@ -605,6 +640,124 @@ export default function CustomerPage() {
           </div>
         </div>
       )}
+
+      {/* MODAL DETAIL MENU (FR-008) */}
+      {detailMenu &&
+        (() => {
+          const fresh = menus.find((m) => m.id === detailMenu.id) ?? detailMenu;
+          const inCart = qtyInCart(fresh.id);
+          const available = Math.max(0, fresh.stock - inCart);
+          const qty = Math.min(detailQty, Math.max(1, available));
+          const soldOut = fresh.stock <= 0;
+
+          return (
+            <div
+              className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
+              onClick={closeDetail}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="detail-menu-title"
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white w-full sm:max-w-lg rounded-t-4xl sm:rounded-4xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col animate-in fade-in zoom-in duration-200"
+              >
+                <div className="relative h-60 sm:h-72 bg-gray-100 shrink-0">
+                  <img
+                    src={fresh.image}
+                    alt={fresh.name}
+                    className={`w-full h-full object-cover ${soldOut ? "grayscale opacity-70" : ""}`}
+                  />
+                  <button
+                    onClick={closeDetail}
+                    aria-label="Tutup detail menu"
+                    className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 text-white font-bold backdrop-blur"
+                  >
+                    ✕
+                  </button>
+                  {fresh.badge && (
+                    <span
+                      className={`absolute top-4 left-4 text-[10px] font-bold px-3 py-1.5 rounded-full shadow-sm ${
+                        soldOut ? "bg-red-500 text-white" : "bg-white/90 text-cafe-text"
+                      }`}
+                    >
+                      {fresh.badge}
+                    </span>
+                  )}
+                </div>
+
+                <div className="p-6 space-y-4 overflow-y-auto">
+                  <div>
+                    <p className="text-xs font-bold text-cafe-accent uppercase tracking-widest">
+                      {fresh.category}
+                    </p>
+                    <h3
+                      id="detail-menu-title"
+                      className="font-serif text-3xl font-bold text-cafe-text leading-tight"
+                    >
+                      {fresh.name}
+                    </h3>
+                  </div>
+
+                  <p className="text-gray-600 leading-relaxed">{fresh.description}</p>
+
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-2xl font-black text-cafe-text">
+                      {formatRp(fresh.price)}
+                    </span>
+                    <span className="font-semibold text-gray-500">
+                      Stok: {fresh.stock}
+                      {inCart > 0 && ` · ${inCart} di keranjang`}
+                    </span>
+                  </div>
+
+                  {soldOut ? (
+                    <div className="rounded-xl bg-red-50 border border-red-200 p-3 text-center text-sm font-bold text-red-600">
+                      Maaf, menu ini sedang habis.
+                    </div>
+                  ) : available === 0 ? (
+                    <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-center text-sm font-semibold text-amber-800">
+                      Seluruh stok yang tersedia sudah ada di keranjangmu.
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-3 pt-2">
+                      <div className="flex items-center gap-3 bg-gray-50 rounded-full p-1.5 border border-gray-200">
+                        <button
+                          onClick={() => setDetailQty(Math.max(1, qty - 1))}
+                          disabled={qty <= 1}
+                          aria-label="Kurangi jumlah"
+                          className="w-9 h-9 bg-white rounded-full font-bold shadow-sm disabled:opacity-40"
+                        >
+                          -
+                        </button>
+                        <span className="font-bold w-6 text-center" aria-live="polite">
+                          {qty}
+                        </span>
+                        <button
+                          onClick={() => setDetailQty(Math.min(available, qty + 1))}
+                          disabled={qty >= available}
+                          aria-label="Tambah jumlah"
+                          className="w-9 h-9 bg-cafe-text text-white rounded-full font-bold shadow-sm disabled:opacity-40"
+                        >
+                          +
+                        </button>
+                      </div>
+                      <button
+                        onClick={() => {
+                          addToCart(fresh, qty);
+                          closeDetail();
+                        }}
+                        className="flex-1 py-3.5 rounded-xl font-bold text-white bg-cafe-text hover:bg-cafe-accent active:scale-95 transition shadow-lg"
+                      >
+                        Tambah · {formatRp(fresh.price * qty)}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
       {/* MODAL QRIS */}
       {showQrisModal && activeOrder && (
