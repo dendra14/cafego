@@ -49,6 +49,25 @@ class OrderService
         }
     }
 
+    // Kedaluwarsakan semua pesanan yang melewati batas bayar dan kembalikan stoknya.
+    // Dipakai oleh scheduler (orders:expire) dan sebelum membuat pesanan baru,
+    // sehingga stok tidak tertahan walaupun scheduler tidak dijalankan.
+    public function expireOverdue(): int
+    {
+        $count = 0;
+
+        Order::where('status', 'menunggu_pembayaran')
+            ->where('expires_at', '<=', now())
+            ->get()
+            ->each(function (Order $order) use (&$count) {
+                if ($this->closeUnpaid($order, 'kedaluwarsa')) {
+                    $count++;
+                }
+            });
+
+        return $count;
+    }
+
     // Ubah status ke kedaluwarsa/dibatalkan hanya bila masih menunggu pembayaran, lalu kembalikan stok.
     public function closeUnpaid(Order $order, string $newStatus): bool
     {

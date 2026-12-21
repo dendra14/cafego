@@ -43,4 +43,24 @@ class MidtransService
 
     return $data;
 }
+
+    // Verifikasi signature webhook: SHA512(order_id + status_code + gross_amount + ServerKey)
+    public function isValidSignature(array $payload): bool
+    {
+        $serverKey = (string) config('services.midtrans.server_key');
+
+        foreach (['order_id', 'status_code', 'gross_amount', 'signature_key'] as $field) {
+            if (!isset($payload[$field]) || !is_string($payload[$field])) {
+                return false;
+            }
+        }
+
+        if ($serverKey === '') {
+            return false;
+        }
+
+        $expected = hash('sha512', $payload['order_id'] . $payload['status_code'] . $payload['gross_amount'] . $serverKey);
+
+        return hash_equals($expected, $payload['signature_key']);
+    }
 }

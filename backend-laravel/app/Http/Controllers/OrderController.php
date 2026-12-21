@@ -98,6 +98,9 @@ class OrderController extends Controller
             ];
         }
 
+        // Lepaskan stok dari pesanan lain yang sudah lewat batas bayar sebelum mereservasi
+        $this->service->expireOverdue();
+
         // Reservasi stok atomik; bila gagal, kembalikan item yang sudah terpotong
         $reserved = [];
         foreach ($items as $item) {

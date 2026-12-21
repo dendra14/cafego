@@ -40,8 +40,9 @@ class PaymentController extends Controller
 
         $status = $payload['transaction_status'] ?? '';
 
-        // Idempotent: settlement yang sudah diproses tidak diproses ulang
-        if ($status === 'settlement' && $payment->transaction_status === 'settlement') {
+        // Idempotent: pembayaran yang sudah settlement bersifat final. Notifikasi berikutnya
+        // (settlement ulang, atau expire/cancel yang datang terlambat) tidak mengubah data.
+        if ($payment->transaction_status === 'settlement') {
             return response()->json(['message' => 'OK']);
         }
 

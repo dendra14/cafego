@@ -274,7 +274,7 @@ export default function CustomerPage() {
           );
           localStorage.removeItem("cafego_active_order");
 
-          if (o.status === "dibayar") {
+          if (["dibayar", "diproses", "selesai"].includes(o.status)) {
             setCart([]);
             setCustomerName("");
             setTableNumber("");

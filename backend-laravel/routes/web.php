@@ -1,13 +1,5 @@
 <?php
 
-use Illuminate\Support\Facades\DB;
-
-Route::get('/api/menus', function () {
-    try {
-        // Mengambil seluruh data dari tabel menus di Supabase
-        $menus = DB::table('menus')->get();
-        return response()->json($menus);
-    } catch (\Exception $e) {
-        return response()->json(['error' => $e->getMessage()], 500);
-    }
-});
+// Semua endpoint aplikasi ada di routes/api.php (prefix /api/v1).
+// Route lama GET /api/menus (sisa versi Supabase) dihapus karena membocorkan
+// harga pokok (HPP) dan menu yang sudah diarsipkan ke publik tanpa login.
