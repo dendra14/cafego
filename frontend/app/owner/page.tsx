@@ -367,7 +367,7 @@ export default function OwnerDashboard() {
         <OwnerHeader subtitle="Panel Owner" />
 
         <div className="max-w-7xl mx-auto p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-8">
-          <div className="flex items-center justify-end gap-3 -mb-2 sm:-mb-4">
+          <div className="flex items-center justify-end gap-3 -mb-2">
             {lastUpdated && (
               <p className="text-xs text-slate-400">
                 Update: {lastUpdated.toLocaleTimeString("id-ID")}
