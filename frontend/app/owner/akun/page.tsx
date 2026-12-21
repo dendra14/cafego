@@ -119,9 +119,9 @@ export default function KelolaAkunPage() {
     <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
       <OwnerHeader subtitle="Kelola Akun Admin" />
 
-      <main className="max-w-7xl mx-auto p-6 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+      <main className="max-w-7xl mx-auto p-4 sm:p-6 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 items-start">
         {/* Daftar akun */}
-        <section className="lg:col-span-2 bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+        <section className="lg:col-span-2 bg-white rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm p-4 sm:p-6">
           <h2 className="text-xl font-black mb-1">Akun Admin</h2>
           <p className="text-sm text-slate-500 mb-5">
             Akun nonaktif tidak bisa login dan langsung kehilangan akses.
@@ -197,7 +197,7 @@ export default function KelolaAkunPage() {
         </section>
 
         {/* Form registrasi */}
-        <section className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+        <section className="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm p-4 sm:p-6">
           <h2 className="text-xl font-black mb-4">Tambah Akun</h2>
           <form onSubmit={handleRegister} className="space-y-3">
             {formError && (

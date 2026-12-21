@@ -133,9 +133,9 @@ export default function RiwayatPesananPage() {
     <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
       <OwnerHeader subtitle="Riwayat Pesanan" />
 
-      <main className="max-w-7xl mx-auto p-6 md:p-8 space-y-6">
+      <main className="max-w-7xl mx-auto p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-6">
         <div>
-          <h2 className="text-2xl font-black">Riwayat Pesanan</h2>
+          <h2 className="text-xl sm:text-2xl font-black">Riwayat Pesanan</h2>
           <p className="text-sm text-slate-500">
             Semua pesanan, terbaru di atas. Klik baris untuk melihat rincian item.
           </p>
@@ -147,9 +147,9 @@ export default function RiwayatPesananPage() {
             e.preventDefault();
             applyFilter(() => setSearch(searchInput.trim()));
           }}
-          className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
+          className="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm p-4 sm:p-5 grid grid-cols-2 lg:grid-cols-5 gap-3 items-end"
         >
-          <label className="text-xs font-bold text-slate-500 space-y-1 lg:col-span-2">
+          <label className="text-xs font-bold text-slate-500 space-y-1 col-span-2">
             <span>Cari kode pesanan / nama pelanggan</span>
             <input
               value={searchInput}
@@ -159,7 +159,7 @@ export default function RiwayatPesananPage() {
               className={`${inputClass} w-full`}
             />
           </label>
-          <label className="text-xs font-bold text-slate-500 space-y-1">
+          <label className="text-xs font-bold text-slate-500 space-y-1 col-span-2 lg:col-span-1">
             <span>Status</span>
             <select
               value={status}
@@ -193,7 +193,7 @@ export default function RiwayatPesananPage() {
               className={`${inputClass} w-full`}
             />
           </label>
-          <div className="flex gap-2 sm:col-span-2 lg:col-span-5 justify-end">
+          <div className="flex gap-2 col-span-2 lg:col-span-5 justify-end">
             <button
               type="button"
               onClick={resetFilter}
@@ -217,17 +217,17 @@ export default function RiwayatPesananPage() {
         )}
 
         {/* Tabel */}
-        <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-400">
                 <tr>
-                  <th className="px-5 py-3">Kode</th>
-                  <th className="px-5 py-3">Waktu Pesan</th>
-                  <th className="px-5 py-3">Pelanggan</th>
-                  <th className="px-5 py-3">Meja</th>
-                  <th className="px-5 py-3 text-right">Total</th>
-                  <th className="px-5 py-3">Status</th>
+                  <th className="px-3 sm:px-5 py-3">Kode</th>
+                  <th className="px-3 sm:px-5 py-3">Waktu Pesan</th>
+                  <th className="px-3 sm:px-5 py-3">Pelanggan</th>
+                  <th className="px-3 sm:px-5 py-3">Meja</th>
+                  <th className="px-3 sm:px-5 py-3 text-right">Total</th>
+                  <th className="px-3 sm:px-5 py-3">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -253,16 +253,16 @@ export default function RiwayatPesananPage() {
                         onClick={() => setOpenId(open ? null : o.id)}
                         className={`border-t border-slate-100 cursor-pointer hover:bg-slate-50 ${open ? "bg-slate-50" : ""}`}
                       >
-                        <td className="px-5 py-3 font-bold whitespace-nowrap">{o.order_code}</td>
-                        <td className="px-5 py-3 whitespace-nowrap text-slate-500">
+                        <td className="px-3 sm:px-5 py-3 font-bold whitespace-nowrap">{o.order_code}</td>
+                        <td className="px-3 sm:px-5 py-3 whitespace-nowrap text-slate-500">
                           {formatDateTime(o.created_at)}
                         </td>
-                        <td className="px-5 py-3">{o.customer_name}</td>
-                        <td className="px-5 py-3">{o.table_number}</td>
-                        <td className="px-5 py-3 text-right font-bold whitespace-nowrap">
+                        <td className="px-3 sm:px-5 py-3">{o.customer_name}</td>
+                        <td className="px-3 sm:px-5 py-3">{o.table_number}</td>
+                        <td className="px-3 sm:px-5 py-3 text-right font-bold whitespace-nowrap">
                           {formatRp(o.total_amount)}
                         </td>
-                        <td className="px-5 py-3">
+                        <td className="px-3 sm:px-5 py-3">
                           <span className={`rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap ${st.cls}`}>
                             {st.label}
                           </span>
@@ -303,8 +303,8 @@ export default function RiwayatPesananPage() {
           </div>
 
           {meta && meta.total > 0 && (
-            <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-sm">
-              <span className="text-slate-500">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-slate-100 px-4 sm:px-5 py-3 text-sm">
+              <span className="text-slate-500 text-xs sm:text-sm">
                 {meta.total} pesanan · halaman {meta.page} dari {meta.last_page}
               </span>
               <div className="flex gap-2">

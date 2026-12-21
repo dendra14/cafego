@@ -43,7 +43,7 @@ export default function AdminLoginPage() {
       <form
         onSubmit={handleLogin}
         autoComplete="off"
-        className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl"
+        className="w-full max-w-md rounded-2xl bg-white p-6 sm:p-8 shadow-2xl"
       >
         <div className="mb-8 text-center">
           <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-amber-800 text-3xl shadow-lg">

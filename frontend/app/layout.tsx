@@ -35,7 +35,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${inter.variable} ${playfair.variable} font-sans antialiased min-h-screen pb-24 selection:bg-cafe-accent selection:text-white`}
+        className={`${inter.variable} ${playfair.variable} font-sans antialiased min-h-screen selection:bg-cafe-accent selection:text-white`}
       >
         {children}
       </body>

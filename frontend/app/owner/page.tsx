@@ -366,8 +366,8 @@ export default function OwnerDashboard() {
         {/* Header */}
         <OwnerHeader subtitle="Panel Owner" />
 
-        <div className="max-w-7xl mx-auto p-6 md:p-8 space-y-8">
-          <div className="flex items-center justify-end gap-3 -mb-4">
+        <div className="max-w-7xl mx-auto p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-8">
+          <div className="flex items-center justify-end gap-3 -mb-2 sm:-mb-4">
             {lastUpdated && (
               <p className="text-xs text-slate-400">
                 Update: {lastUpdated.toLocaleTimeString("id-ID")}
@@ -382,28 +382,28 @@ export default function OwnerDashboard() {
             </span>
           </div>
           {/* KARTU ANALITIK */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition">
               <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                 Omset Hari Ini
               </p>
-              <h2 className="text-3xl font-black text-emerald-600 mt-2">
+              <h2 className="text-xl sm:text-3xl font-black text-emerald-600 mt-2">
                 {isLoading ? "..." : formatRp(summary?.today_revenue ?? 0)}
               </h2>
-              <p className="text-sm text-slate-500 mt-2">
+              <p className="text-xs sm:text-sm text-slate-500 mt-1 sm:mt-2">
                 {summary?.today_paid_orders ?? 0} pesanan terbayar · Total{" "}
                 {formatRp(summary?.total_revenue ?? 0)}
               </p>
             </div>
 
-            <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition">
+            <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition">
               <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                 Laba Kotor Hari Ini
               </p>
-              <h2 className="text-3xl font-black text-indigo-600 mt-2">
+              <h2 className="text-xl sm:text-3xl font-black text-indigo-600 mt-2">
                 {isLoading ? "..." : formatRp(summary?.today_gross_profit ?? 0)}
               </h2>
-              <p className="text-sm text-slate-500 mt-2">
+              <p className="text-xs sm:text-sm text-slate-500 mt-1 sm:mt-2">
                 Margin {todayMargin}% · Total{" "}
                 {formatRp(summary?.total_gross_profit ?? 0)}
               </p>
@@ -411,7 +411,7 @@ export default function OwnerDashboard() {
 
             <div
               onClick={() => setShowStockModal(true)}
-              className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition cursor-pointer group hover:border-blue-200"
+              className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition cursor-pointer group hover:border-blue-200"
             >
               <div className="flex justify-between items-start">
                 <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
@@ -422,11 +422,11 @@ export default function OwnerDashboard() {
                 </span>
               </div>
               <h2
-                className={`text-3xl font-black mt-2 ${menuMenipis > 0 ? "text-red-500" : "text-emerald-600"}`}
+                className={`text-xl sm:text-3xl font-black mt-2 ${menuMenipis > 0 ? "text-red-500" : "text-emerald-600"}`}
               >
                 {totalStok} Porsi
               </h2>
-              <p className="text-sm text-slate-500 mt-2">
+              <p className="text-xs sm:text-sm text-slate-500 mt-1 sm:mt-2">
                 {menuMenipis > 0
                   ? `${menuMenipis} menu stok menipis ⚠️`
                   : `${menus.length} menu tersedia`}
@@ -438,12 +438,12 @@ export default function OwnerDashboard() {
                 setFormError("");
                 setShowAddMenuModal(true);
               }}
-              className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition cursor-pointer group hover:border-blue-200 text-left"
+              className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition cursor-pointer group hover:border-blue-200 text-left"
             >
-              <div className="w-10 h-10 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 text-xl font-bold group-hover:scale-110 transition">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 text-xl font-bold group-hover:scale-110 transition">
                 +
               </div>
-              <h3 className="text-xl font-black mt-3">Tambah Menu</h3>
+              <h3 className="text-base sm:text-xl font-black mt-2 sm:mt-3">Tambah Menu</h3>
               <p className="text-xs text-slate-400 font-medium mt-1">
                 Buat menu baru beserta harga pokoknya
               </p>
@@ -451,10 +451,10 @@ export default function OwnerDashboard() {
           </div>
 
           {/* ================= LAPORAN PENJUALAN ================= */}
-          <section className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 space-y-6">
+          <section className="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-slate-100 p-4 sm:p-6 space-y-5 sm:space-y-6">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div>
-                <h2 className="text-xl font-black text-slate-800">
+                <h2 className="text-lg sm:text-xl font-black text-slate-800">
                   Laporan Omset & Laba Kotor
                 </h2>
                 <p className="text-xs text-slate-400 mt-1">
@@ -465,7 +465,7 @@ export default function OwnerDashboard() {
               <button
                 onClick={() => window.print()}
                 disabled={!report}
-                className="self-start lg:self-auto inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white px-5 py-3 rounded-2xl font-bold text-sm shadow-lg transition"
+                className="self-start lg:self-auto inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl font-bold text-sm shadow-lg transition"
               >
                 🖨️ Cetak Laporan
               </button>
@@ -507,8 +507,8 @@ export default function OwnerDashboard() {
                 ))}
               </div>
 
-              <div className="flex items-end gap-2 xl:ml-auto">
-                <div>
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:items-end xl:ml-auto">
+                <div className="min-w-0">
                   <label className="text-[10px] font-bold text-slate-400 uppercase">
                     Dari
                   </label>
@@ -517,10 +517,10 @@ export default function OwnerDashboard() {
                     value={dateFrom}
                     max={dateTo}
                     onChange={(e) => setRange([e.target.value, dateTo])}
-                    className="block mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold"
+                    className="block w-full min-w-0 mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold"
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="text-[10px] font-bold text-slate-400 uppercase">
                     Sampai
                   </label>
@@ -529,7 +529,7 @@ export default function OwnerDashboard() {
                     value={dateTo}
                     min={dateFrom}
                     onChange={(e) => setRange([dateFrom, e.target.value])}
-                    className="block mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold"
+                    className="block w-full min-w-0 mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold"
                   />
                 </div>
               </div>
@@ -548,7 +548,7 @@ export default function OwnerDashboard() {
             ) : report ? (
               <>
                 {/* Ringkasan */}
-                <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">
                   {[
                     {
                       label: "Pesanan",
@@ -578,12 +578,12 @@ export default function OwnerDashboard() {
                   ].map((c) => (
                     <div
                       key={c.label}
-                      className="bg-slate-50 rounded-2xl p-4 border border-slate-100"
+                      className="bg-slate-50 rounded-xl sm:rounded-2xl p-3 sm:p-4 border border-slate-100"
                     >
                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                         {c.label}
                       </p>
-                      <p className={`text-lg font-black mt-1 ${c.color}`}>
+                      <p className={`text-base sm:text-lg font-black mt-1 ${c.color}`}>
                         {c.value}
                       </p>
                     </div>
@@ -604,7 +604,7 @@ export default function OwnerDashboard() {
                   </div>
                   <div className="overflow-x-auto pb-2">
                     <div
-                      className="flex items-end gap-2 h-52 min-w-full"
+                      className="flex items-end gap-2 h-40 sm:h-52 min-w-full"
                       style={{ width: Math.max(report.rows.length * 44, 0) }}
                     >
                       {report.rows.map((r) => (
@@ -640,7 +640,7 @@ export default function OwnerDashboard() {
 
                 {/* Tabel periode */}
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full text-sm whitespace-nowrap">
                     <thead>
                       <tr className="text-left text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-100">
                         <th className="py-3 pr-4">Periode</th>
@@ -710,7 +710,7 @@ export default function OwnerDashboard() {
                     </p>
                   ) : (
                     <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
+                      <table className="w-full text-sm whitespace-nowrap">
                         <thead>
                           <tr className="text-left text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-100">
                             <th className="py-3 pr-4">Menu</th>
@@ -753,11 +753,11 @@ export default function OwnerDashboard() {
           </section>
 
           {/* PANEL BAWAH */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
             {/* Monitoring menu */}
-            <div className="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-slate-100 p-6 flex flex-col h-[500px]">
-              <div className="flex justify-between items-center mb-5">
-                <h2 className="text-xl font-black text-slate-800">
+            <div className="lg:col-span-2 bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-slate-100 p-4 sm:p-6 flex flex-col h-[460px] sm:h-[500px]">
+              <div className="flex justify-between items-center mb-4 sm:mb-5">
+                <h2 className="text-lg sm:text-xl font-black text-slate-800">
                   Monitoring Menu
                 </h2>
                 <span className="text-xs font-bold bg-slate-100 text-slate-500 px-3 py-1 rounded-full">
@@ -777,7 +777,7 @@ export default function OwnerDashboard() {
                   menus.map((menu) => (
                     <div
                       key={menu.id}
-                      className="flex justify-between items-center p-4 border border-slate-100 rounded-2xl hover:bg-slate-50 transition"
+                      className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-slate-100 rounded-2xl hover:bg-slate-50 transition"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <img
@@ -789,7 +789,7 @@ export default function OwnerDashboard() {
                           <p className="font-bold text-slate-800 truncate">
                             {menu.name}
                           </p>
-                          <p className="text-xs font-bold text-slate-400 uppercase mt-0.5">
+                          <p className="text-xs font-bold text-slate-400 uppercase mt-0.5 truncate">
                             {menu.category} · Jual {formatRp(menu.price)}
                           </p>
                           <p className="text-xs font-semibold text-amber-600 mt-0.5">
@@ -798,9 +798,9 @@ export default function OwnerDashboard() {
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex items-center justify-end gap-2 shrink-0">
                         <span
-                          className={`px-3 py-1 rounded-full text-xs font-black ${
+                          className={`px-3 py-1 rounded-full text-xs font-black whitespace-nowrap ${
                             menu.stock > 10
                               ? "bg-green-100 text-green-700"
                               : "bg-red-100 text-red-700 animate-pulse"
@@ -852,9 +852,9 @@ export default function OwnerDashboard() {
                         key={m.menu_id}
                         className="flex justify-between items-center"
                       >
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
                           <span
-                            className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${
+                            className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-xs font-black ${
                               i === 0
                                 ? "bg-yellow-400 text-white"
                                 : i === 1
@@ -866,11 +866,11 @@ export default function OwnerDashboard() {
                           >
                             {i + 1}
                           </span>
-                          <p className="text-sm font-bold text-slate-800 truncate max-w-[120px]">
+                          <p className="text-sm font-bold text-slate-800 truncate">
                             {m.name}
                           </p>
                         </div>
-                        <span className="text-xs font-bold text-slate-500">
+                        <span className="text-xs font-bold text-slate-500 whitespace-nowrap">
                           {m.quantity} terjual
                         </span>
                       </div>
@@ -963,7 +963,7 @@ export default function OwnerDashboard() {
         {/* MODAL EDIT MENU */}
         {showEditModal && editingMenu && (
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
+            <div className="bg-white w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[95dvh] overflow-y-auto">
               <div className="flex justify-between items-center border-b pb-4">
                 <h3 className="text-xl font-black">Edit Menu</h3>
                 <button
@@ -1108,7 +1108,7 @@ export default function OwnerDashboard() {
         {/* MODAL KELOLA STOK */}
         {showStockModal && (
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl space-y-5">
+            <div className="bg-white w-full max-w-lg rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 max-h-[95dvh] overflow-y-auto">
               <div className="flex justify-between items-center border-b pb-4">
                 <div>
                   <h3 className="text-xl font-black">Kelola Stok</h3>
@@ -1177,7 +1177,7 @@ export default function OwnerDashboard() {
         {/* MODAL TAMBAH MENU */}
         {showAddMenuModal && (
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4 max-h-[95vh] overflow-y-auto">
+            <div className="bg-white w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[95dvh] overflow-y-auto">
               <div className="flex justify-between items-center border-b pb-4">
                 <h3 className="text-xl font-black">Tambah Menu Baru</h3>
                 <button

@@ -348,9 +348,9 @@ export default function CustomerPage() {
   };
 
   return (
-    <div className="bg-[#fbf7f3] text-[#3e2723] font-sans antialiased min-h-screen pb-32">
+    <div className="bg-[#fbf7f3] text-[#3e2723] font-sans antialiased min-h-screen pb-12">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-[#fbf7f3]/90 backdrop-blur-md px-4 sm:px-6 py-4 flex justify-between items-center shadow-sm">
+      <header className="sticky top-0 z-40 bg-[#fbf7f3]/90 backdrop-blur-md px-4 sm:px-6 py-3 flex justify-between items-center gap-3 shadow-sm">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-[#3e2723] text-[#fbf7f3] rounded-xl flex items-center justify-center shrink-0">
             <i className="ph ph-coffee text-2xl"></i>
@@ -360,21 +360,21 @@ export default function CustomerPage() {
           </h1>
         </div>
 
-        <div className="flex gap-3 items-center">
-          <div className="relative group">
+        <div className="flex gap-2 sm:gap-3 items-center justify-end flex-1 min-w-0">
+          <div className="relative group flex-1 sm:flex-none min-w-0 max-w-xs">
             <i className="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Cari menu..."
-              className="pl-9 pr-4 py-2 w-40 sm:w-56 md:w-64 rounded-full bg-white border border-gray-200 shadow-sm focus:outline-none focus:border-[#a77b5a] text-sm"
+              className="pl-9 pr-4 py-2 w-full sm:w-56 md:w-64 rounded-full bg-white border border-gray-200 shadow-sm focus:outline-none focus:border-[#a77b5a] text-sm"
             />
           </div>
 
           <button
             onClick={() => setIsCartOpen(true)}
-            className="w-10 h-10 rounded-full bg-[#3e2723] flex items-center justify-center text-white relative hover:scale-105 transition shadow-sm"
+            className="w-10 h-10 shrink-0 rounded-full bg-[#3e2723] flex items-center justify-center text-white relative hover:scale-105 transition shadow-sm"
           >
             <i className="ph ph-shopping-bag text-xl"></i>
             {totalItemsCount > 0 && (
@@ -386,27 +386,27 @@ export default function CustomerPage() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-6 pt-8">
-        <section className="mb-10 relative">
-          <p className="text-xs font-semibold tracking-widest text-[#a77b5a] uppercase mb-3 flex items-center gap-2">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+        <section className="mb-5 sm:mb-8 relative">
+          <p className="text-xs font-semibold tracking-widest text-[#a77b5a] uppercase mb-2 sm:mb-3 flex items-center gap-2">
             <i className="ph-fill ph-sparkle text-sm"></i> Made fresh, just for
             you
           </p>
-          <h2 className="font-serif text-5xl md:text-7xl font-bold leading-tight mb-4 text-[#3e2723]">
+          <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-2 sm:mb-4 text-[#3e2723]">
             Good mood, <br />
             <span className="italic text-[#a77b5a]">great coffee.</span>
           </h2>
-          <p className="text-gray-600 max-w-md">
+          <p className="text-sm sm:text-base text-gray-600 max-w-md">
             Pilih menu favoritmu, pesanan akan langsung diteruskan ke dapur.
           </p>
         </section>
 
-        <div className="flex overflow-x-auto gap-3 py-4 mb-6 no-scrollbar -mx-6 px-6 md:mx-0 md:px-0">
+        <div className="flex overflow-x-auto gap-2 sm:gap-3 py-2 mb-4 sm:mb-6 no-scrollbar -mx-4 px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setCurrentCategory(cat)}
-              className={`whitespace-nowrap px-6 py-2.5 rounded-full font-medium text-sm transition-all shadow-sm ${
+              className={`whitespace-nowrap px-4 sm:px-6 py-2 sm:py-2.5 rounded-full font-medium text-sm transition-all shadow-sm ${
                 currentCategory === cat
                   ? "bg-[#3e2723] text-white shadow-md"
                   : "bg-white text-gray-600 hover:bg-gray-50 border border-gray-100"
@@ -418,7 +418,7 @@ export default function CustomerPage() {
         </div>
 
         {/* TAMPILAN GRID MENU */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 min-h-[300px]">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 min-h-[300px]">
           {isLoading && menus.length === 0 ? (
             <div className="col-span-full flex flex-col items-center justify-center py-20 text-gray-400">
               <p className="font-bold text-lg animate-pulse">
@@ -449,11 +449,11 @@ export default function CustomerPage() {
                   if (e.key === "Enter") openDetail(item);
                 }}
                 aria-label={`Lihat detail ${item.name}`}
-                className="bg-white rounded-[2rem] p-4 shadow-sm hover:shadow-lg transition-all duration-300 relative group flex flex-col h-full border border-gray-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-cafe-accent"
+                className="bg-white rounded-2xl sm:rounded-[2rem] p-2.5 sm:p-4 shadow-sm hover:shadow-lg transition-all duration-300 relative group flex flex-col h-full border border-gray-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-cafe-accent"
               >
                 {item.badge && (
                   <span
-                    className={`absolute top-4 left-4 backdrop-blur text-[10px] font-bold px-3 py-1.5 rounded-full shadow-sm z-10 ${
+                    className={`absolute top-4 left-4 sm:top-6 sm:left-6 backdrop-blur text-[9px] sm:text-[10px] font-bold px-2 sm:px-3 py-1 sm:py-1.5 rounded-full shadow-sm z-10 ${
                       item.stock <= 0
                         ? "bg-red-500 text-white"
                         : "bg-white/90 text-[#3e2723]"
@@ -463,7 +463,7 @@ export default function CustomerPage() {
                   </span>
                 )}
 
-                <div className="w-full h-48 rounded-[1.5rem] overflow-hidden mb-4 relative bg-gray-100">
+                <div className="w-full aspect-[4/3] rounded-xl sm:rounded-[1.5rem] overflow-hidden mb-2 sm:mb-4 relative bg-gray-100">
                   <img
                     src={item.image}
                     alt={item.name}
@@ -473,21 +473,21 @@ export default function CustomerPage() {
                   />
                 </div>
 
-                <div className="flex flex-col flex-grow px-2">
-                  <div className="flex justify-between items-center mb-1">
-                    <p className="text-[10px] font-bold text-[#a77b5a] uppercase tracking-widest">
+                <div className="flex flex-col flex-grow px-1 sm:px-2">
+                  <div className="flex justify-between items-center gap-1 mb-1">
+                    <p className="text-[9px] sm:text-[10px] font-bold text-[#a77b5a] uppercase tracking-wider sm:tracking-widest truncate">
                       {item.category}
                     </p>
-                    <p className="text-xs font-semibold text-gray-400">
+                    <p className="text-[10px] sm:text-xs font-semibold text-gray-400 whitespace-nowrap">
                       Stok: {item.stock}
                     </p>
                   </div>
-                  <h4 className="font-serif font-bold text-xl mb-3 leading-tight text-[#3e2723]">
+                  <h4 className="font-serif font-bold text-base sm:text-xl mb-1 sm:mb-3 leading-tight text-[#3e2723]">
                     {item.name}
                   </h4>
 
-                  <div className="mt-auto flex justify-between items-end pt-2">
-                    <span className="font-bold text-lg text-[#3e2723]">
+                  <div className="mt-auto flex justify-between items-center gap-1 pt-1 sm:pt-2">
+                    <span className="font-bold text-sm sm:text-lg text-[#3e2723] whitespace-nowrap">
                       {formatRp(item.price)}
                     </span>
                     <button
@@ -498,13 +498,13 @@ export default function CustomerPage() {
                       onKeyDown={(e) => e.stopPropagation()}
                       aria-label={`Tambah ${item.name} ke keranjang`}
                       disabled={item.stock <= 0}
-                      className={`w-11 h-11 rounded-full flex items-center justify-center transition-all shadow-sm ${
+                      className={`w-8 h-8 sm:w-11 sm:h-11 shrink-0 rounded-full flex items-center justify-center transition-all shadow-sm ${
                         item.stock > 0
                           ? "bg-[#fbf7f3] text-[#3e2723] border border-[#ebdccc] hover:bg-[#3e2723] hover:text-white"
                           : "bg-gray-200 text-gray-400"
                       }`}
                     >
-                      <i className="ph ph-plus text-xl"></i>
+                      <i className="ph ph-plus text-base sm:text-xl"></i>
                     </button>
                   </div>
                 </div>
@@ -517,8 +517,8 @@ export default function CustomerPage() {
       {/* Area Keranjang / Cart */}
       {isCartOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex justify-end">
-          <div className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-300">
-            <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-[#fbf7f3]">
+          <div className="bg-white w-full sm:max-w-md h-[100dvh] flex flex-col shadow-2xl animate-in slide-in-from-right duration-300">
+            <div className="px-4 py-3 sm:p-5 border-b border-gray-100 flex justify-between items-center bg-[#fbf7f3]">
               <h2 className="font-serif font-bold text-xl text-[#3e2723]">
                 Pesanan Anda
               </h2>
@@ -530,7 +530,7 @@ export default function CustomerPage() {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-4 bg-gray-50/50">
+            <div className="flex-1 min-h-[96px] overflow-y-auto p-3 sm:p-5 flex flex-col gap-3 bg-gray-50/50">
               {cart.length === 0 ? (
                 <div className="flex-1 flex flex-col items-center justify-center text-gray-400">
                   <p className="mt-4 font-medium">Keranjang masih kosong</p>
@@ -539,22 +539,22 @@ export default function CustomerPage() {
                 cart.map((item) => (
                   <div
                     key={item.id}
-                    className="flex gap-4 bg-white p-3 rounded-2xl border border-gray-100 shadow-sm items-center"
+                    className="flex gap-3 bg-white p-2.5 sm:p-3 rounded-2xl border border-gray-100 shadow-sm items-center"
                   >
                     <img
                       src={item.image}
                       alt={item.name}
-                      className="w-16 h-16 rounded-xl object-cover"
+                      className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover shrink-0"
                     />
-                    <div className="flex-1">
-                      <h5 className="font-bold text-sm text-[#3e2723]">
+                    <div className="flex-1 min-w-0">
+                      <h5 className="font-bold text-sm text-[#3e2723] truncate">
                         {item.name}
                       </h5>
                       <p className="text-[#a77b5a] text-sm font-semibold">
                         {formatRp(item.price)}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 bg-gray-50 rounded-full p-1 border border-gray-200">
+                    <div className="flex items-center gap-2 bg-gray-50 rounded-full p-1 border border-gray-200 shrink-0">
                       <button
                         onClick={() => updateQty(item.id, -1)}
                         className="w-7 h-7 bg-white rounded-full font-bold shadow-sm"
@@ -577,9 +577,9 @@ export default function CustomerPage() {
             </div>
 
             {/* Area Input Data Pelanggan */}
-            <div className="p-5 border-t border-gray-100 bg-white shadow-[0_-10px_40px_rgba(0,0,0,0.05)] space-y-4">
+            <div className="p-4 sm:p-5 border-t border-gray-100 bg-white shadow-[0_-10px_40px_rgba(0,0,0,0.05)] space-y-3 max-h-[70dvh] overflow-y-auto">
               {cart.length > 0 && (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   <input
                     type="text"
                     value={customerName}
@@ -617,18 +617,18 @@ export default function CustomerPage() {
                 </div>
               )}
 
-              <div className="flex justify-between items-center pt-2">
-                <span className="text-gray-600 font-medium">
+              <div className="flex justify-between items-center pt-1">
+                <span className="text-sm sm:text-base text-gray-600 font-medium">
                   Total Pembayaran
                 </span>
-                <span className="text-2xl font-black text-[#3e2723]">
+                <span className="text-xl sm:text-2xl font-black text-[#3e2723]">
                   {formatRp(totalAmount)}
                 </span>
               </div>
               <button
                 onClick={processCheckout}
                 disabled={cart.length === 0 || isSubmitting}
-                className={`w-full py-4 rounded-xl font-bold text-white shadow-lg transition-all ${
+                className={`w-full py-3.5 rounded-xl font-bold text-white shadow-lg transition-all ${
                   cart.length > 0
                     ? "bg-[#3e2723] hover:bg-[#a77b5a] active:scale-95"
                     : "bg-gray-400"
@@ -660,9 +660,9 @@ export default function CustomerPage() {
                 aria-modal="true"
                 aria-labelledby="detail-menu-title"
                 onClick={(e) => e.stopPropagation()}
-                className="bg-white w-full sm:max-w-lg rounded-t-4xl sm:rounded-4xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col animate-in fade-in zoom-in duration-200"
+                className="bg-white w-full sm:max-w-lg rounded-t-4xl sm:rounded-4xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col animate-in fade-in zoom-in duration-200"
               >
-                <div className="relative h-60 sm:h-72 bg-gray-100 shrink-0">
+                <div className="relative h-48 sm:h-64 bg-gray-100 shrink-0">
                   <img
                     src={fresh.image}
                     alt={fresh.name}
@@ -686,26 +686,26 @@ export default function CustomerPage() {
                   )}
                 </div>
 
-                <div className="p-6 space-y-4 overflow-y-auto">
+                <div className="p-5 sm:p-6 space-y-3 sm:space-y-4 overflow-y-auto">
                   <div>
                     <p className="text-xs font-bold text-cafe-accent uppercase tracking-widest">
                       {fresh.category}
                     </p>
                     <h3
                       id="detail-menu-title"
-                      className="font-serif text-3xl font-bold text-cafe-text leading-tight"
+                      className="font-serif text-2xl sm:text-3xl font-bold text-cafe-text leading-tight"
                     >
                       {fresh.name}
                     </h3>
                   </div>
 
-                  <p className="text-gray-600 leading-relaxed">{fresh.description}</p>
+                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">{fresh.description}</p>
 
-                  <div className="flex justify-between items-center text-sm">
-                    <span className="text-2xl font-black text-cafe-text">
+                  <div className="flex justify-between items-center gap-2 text-sm">
+                    <span className="text-xl sm:text-2xl font-black text-cafe-text">
                       {formatRp(fresh.price)}
                     </span>
-                    <span className="font-semibold text-gray-500">
+                    <span className="font-semibold text-gray-500 text-right">
                       Stok: {fresh.stock}
                       {inCart > 0 && ` · ${inCart} di keranjang`}
                     </span>
@@ -721,7 +721,7 @@ export default function CustomerPage() {
                     </div>
                   ) : (
                     <div className="flex items-center gap-3 pt-2">
-                      <div className="flex items-center gap-3 bg-gray-50 rounded-full p-1.5 border border-gray-200">
+                      <div className="flex items-center gap-2 sm:gap-3 bg-gray-50 rounded-full p-1.5 border border-gray-200 shrink-0">
                         <button
                           onClick={() => setDetailQty(Math.max(1, qty - 1))}
                           disabled={qty <= 1}
@@ -747,7 +747,7 @@ export default function CustomerPage() {
                           addToCart(fresh, qty);
                           closeDetail();
                         }}
-                        className="flex-1 py-3.5 rounded-xl font-bold text-white bg-cafe-text hover:bg-cafe-accent active:scale-95 transition shadow-lg"
+                        className="flex-1 min-w-0 py-3 sm:py-3.5 px-3 rounded-xl text-sm sm:text-base font-bold text-white bg-cafe-text hover:bg-cafe-accent active:scale-95 transition shadow-lg"
                       >
                         Tambah · {formatRp(fresh.price * qty)}
                       </button>
@@ -762,7 +762,7 @@ export default function CustomerPage() {
       {/* MODAL QRIS */}
       {showQrisModal && activeOrder && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-sm rounded-[2rem] p-6 text-center space-y-4 shadow-2xl animate-in fade-in zoom-in duration-200">
+          <div className="bg-white w-full max-w-sm rounded-[2rem] p-5 sm:p-6 text-center space-y-3 sm:space-y-4 shadow-2xl max-h-[95dvh] overflow-y-auto animate-in fade-in zoom-in duration-200">
             {activeOrder.status === "menunggu_pembayaran" && (
               <>
                 <h3 className="font-serif font-bold text-2xl text-[#3e2723]">
