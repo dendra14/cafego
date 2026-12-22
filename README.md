@@ -57,9 +57,14 @@ Catatan:
   `php artisan schedule:work` menjalankan pembersihan setiap menit.
 - Secara lokal `MAIL_MAILER=log`, jadi email reset password (berisi tautannya) ditulis ke
   `backend-laravel/storage/logs/laravel.log`. Isi pengaturan SMTP di `.env` untuk email sungguhan.
-- Webhook Midtrans tidak bisa menjangkau `localhost`. Untuk demo lokal, tandai pesanan terbayar lewat
-  `php artisan tinker`, atau gunakan tunnel (mis. ngrok) dan daftarkan `https://<tunnel>/api/v1/payments/notification`
-  sebagai *Payment Notification URL* di dashboard Midtrans Sandbox.
+- Webhook Midtrans tidak bisa menjangkau `localhost`. Untuk demo pembayaran lokal, buka backend ke internet
+  dengan tunnel (mis. `cloudflared tunnel --url http://127.0.0.1:8000`), lalu isi
+  `MIDTRANS_NOTIFICATION_URL=https://<tunnel>/api/v1/payments/notification` di `.env`. Alamat ini dikirim per
+  transaksi (header `X-Override-Notification`), jadi dashboard Midtrans tidak perlu diubah. Bayar QR lewat
+  Midtrans Payment Simulator (simulator.sandbox.midtrans.com → QRIS).
+- `MIDTRANS_SIGNATURE_KEY` diisi dengan *Signature Secret Key* (dashboard → Settings → Access Keys) untuk
+  memverifikasi signature webhook. Bila signature tidak cocok, status transaksi diverifikasi ulang lewat
+  Midtrans Get Status API.
 
 ## Pengujian otomatis
 
@@ -68,7 +73,7 @@ cd backend-laravel
 php artisan test
 ```
 
-47 feature test (PHPUnit) mencakup skenario **TC-01 s/d TC-16** pada dokumen SRS/SDS, ditambah uji
+51 feature test (PHPUnit) mencakup skenario **TC-01 s/d TC-16** pada dokumen SRS/SDS, ditambah uji
 keamanan (NoSQL injection, XSS, otorisasi role, akun nonaktif, kebocoran HPP). Test memakai database
 terpisah **`cafego_test`** (dengan pengaman: test berhenti bila nama database tidak berakhiran `_test`)
 dan memalsukan Midtrans (`Http::fake`), sehingga data asli dan transaksi sandbox tidak tersentuh.
