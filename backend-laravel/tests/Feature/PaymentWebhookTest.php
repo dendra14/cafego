@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Order;
 use App\Models\Payment;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class PaymentWebhookTest extends TestCase
@@ -44,6 +45,48 @@ class PaymentWebhookTest extends TestCase
 
         $this->api('POST', '/payments/notification', ['order_id' => $this->code])->assertForbidden();
         $this->assertSame('menunggu_pembayaran', $this->orderStatus());
+    }
+
+    private function fakeMidtransStatus(string $status, string $statusCode, string $gross = '50000.00'): void
+    {
+        $this->midtransStatus[$this->code] = [
+            'status_code' => $statusCode,
+            'order_id' => $this->code,
+            'gross_amount' => $gross,
+            'transaction_status' => $status,
+            'payment_type' => 'qris',
+        ];
+    }
+
+    public function test_signature_tidak_cocok_diverifikasi_ulang_ke_midtrans_settlement(): void
+    {
+        $this->fakeMidtransStatus('settlement', '200');
+
+        $this->api('POST', '/payments/notification', $this->webhook($this->code, 'settlement', 50000, false))
+            ->assertOk();
+
+        $this->assertSame('dibayar', $this->orderStatus());
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), "/v2/{$this->code}/status"));
+    }
+
+    public function test_signature_tidak_cocok_payload_palsu_tidak_dipercaya(): void
+    {
+        // Request palsu mengaku settlement, tetapi Midtrans menyatakan masih pending
+        $this->fakeMidtransStatus('pending', '201');
+
+        $this->api('POST', '/payments/notification', $this->webhook($this->code, 'settlement', 50000, false))
+            ->assertOk();
+
+        $this->assertSame('menunggu_pembayaran', $this->orderStatus());
+        $this->assertSame('pending', Payment::where('gateway_order_id', $this->code)->value('transaction_status'));
+    }
+
+    public function test_signature_tidak_cocok_order_tidak_dikenal_tidak_memanggil_midtrans(): void
+    {
+        $this->api('POST', '/payments/notification', $this->webhook('CG-20990101-0001', 'settlement', 50000, false))
+            ->assertForbidden();
+
+        Http::assertNotSent(fn ($r) => str_contains($r->url(), '/status'));
     }
 
     public function test_tc14_settlement_dikirim_dua_kali_idempotent(): void

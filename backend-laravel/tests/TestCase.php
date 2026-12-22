@@ -14,6 +14,9 @@ abstract class TestCase extends BaseTestCase
 {
     protected const COLLECTIONS = ['users', 'menus', 'orders', 'payments', 'password_resets', 'counters'];
 
+    // Respons palsu Get Status API Midtrans per order_code (diisi oleh test bila perlu)
+    protected array $midtransStatus = [];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -37,6 +40,15 @@ abstract class TestCase extends BaseTestCase
                 'qr_string' => '00020101TESTQR',
                 'actions' => [['name' => 'generate-qr-code', 'url' => 'https://example.test/qr.png']],
             ]),
+            // Get Status API: default transaksi tidak dikenal, kecuali diisi di $midtransStatus
+            '*/status' => function ($request) {
+                preg_match('#/v2/([^/]+)/status#', $request->url(), $m);
+                $data = $this->midtransStatus[rawurldecode($m[1] ?? '')] ?? null;
+
+                return $data
+                    ? Http::response($data)
+                    : Http::response(['status_code' => '404', 'status_message' => "Transaction doesn't exist."], 404);
+            },
         ]);
     }
 

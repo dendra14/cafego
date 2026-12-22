@@ -17,11 +17,24 @@ class PaymentController extends Controller
     {
         $payload = $request->all();
 
+        $orderId = is_string($payload['order_id'] ?? null) ? $payload['order_id'] : '';
+
         if (!$this->midtrans->isValidSignature($payload)) {
-            return response()->json(['message' => 'Signature tidak valid'], 403);
+            // Signature tidak cocok (misalnya Server Key berbeda dengan kunci penanda tangan
+            // Midtrans). Isi request TIDAK dipercaya: status diambil ulang langsung dari
+            // Midtrans lewat Get Status API, dan hanya jawaban Midtrans itu yang dipakai.
+            $verified = ($orderId !== '' && Payment::where('gateway_order_id', $orderId)->exists())
+                ? $this->midtrans->getStatus($orderId)
+                : null;
+
+            if (!$verified) {
+                return response()->json(['message' => 'Signature tidak valid'], 403);
+            }
+
+            $payload = $verified;
         }
 
-        $payment = Payment::where('gateway_order_id', $payload['order_id'] ?? '')->first();
+        $payment = Payment::where('gateway_order_id', $orderId)->first();
 
         if (!$payment) {
             return response()->json(['message' => 'Pembayaran tidak ditemukan'], 404);

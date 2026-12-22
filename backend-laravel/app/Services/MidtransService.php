@@ -16,8 +16,17 @@ class MidtransService
     // Minta QRIS dinamis. Mengembalikan array respons Midtrans.
    public function chargeQris(string $orderCode, int $amount, int $expiryMinutes = 15): array
 {
-    $response = Http::withBasicAuth(config('services.midtrans.server_key'), '')
-        ->acceptJson()
+    $request = Http::withBasicAuth(config('services.midtrans.server_key'), '')
+        ->acceptJson();
+
+    // Opsional: alamat webhook per transaksi (misalnya URL tunnel saat uji E2E).
+    // Kosong = memakai Notification URL dari dashboard Midtrans.
+    $notificationUrl = config('services.midtrans.notification_url');
+    if (!empty($notificationUrl)) {
+        $request = $request->withHeaders(['X-Override-Notification' => $notificationUrl]);
+    }
+
+    $response = $request
         ->timeout(15)
         ->post($this->baseUrl() . '/v2/charge', [
             'payment_type' => 'qris',
@@ -42,6 +51,31 @@ class MidtransService
 
     return $data;
 }
+
+    // Ambil status transaksi langsung dari Midtrans (Get Status API, terautentikasi Server Key).
+    // Mengembalikan null bila transaksi tidak ditemukan atau Midtrans tidak bisa dihubungi.
+    public function getStatus(string $orderCode): ?array
+    {
+        try {
+            $response = Http::withBasicAuth(config('services.midtrans.server_key'), '')
+                ->acceptJson()
+                ->timeout(10)
+                ->get($this->baseUrl() . '/v2/' . rawurlencode($orderCode) . '/status');
+        } catch (\Throwable $e) {
+            \Log::warning('Midtrans get status gagal: ' . $e->getMessage());
+            return null;
+        }
+
+        $data = $response->json() ?? [];
+
+        // 200 = settlement/capture, 201 = pending, 202 = deny, 407 = expire
+        if (!in_array($data['status_code'] ?? null, ['200', '201', '202', '407'], true)
+            || ($data['order_id'] ?? null) !== $orderCode) {
+            return null;
+        }
+
+        return $data;
+    }
 
     // Verifikasi signature webhook: SHA512(order_id + status_code + gross_amount + ServerKey)
     public function isValidSignature(array $payload): bool
