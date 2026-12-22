@@ -24,6 +24,7 @@
         <!-- Database KHUSUS testing: data asli (cafego) tidak pernah disentuh -->
         <env name="MONGODB_DATABASE" value="cafego_test" force="true"/>
         <env name="MIDTRANS_SERVER_KEY" value="SB-Mid-server-TESTKEY" force="true"/>
+        <env name="MIDTRANS_SIGNATURE_KEY" value="" force="true"/>
         <env name="APP_TIMEZONE" value="Asia/Makassar" force="true"/>
         <env name="MAIL_MAILER" value="array" force="true"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

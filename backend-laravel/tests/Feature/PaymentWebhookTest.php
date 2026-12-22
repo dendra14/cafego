@@ -89,6 +89,23 @@ class PaymentWebhookTest extends TestCase
         Http::assertNotSent(fn ($r) => str_contains($r->url(), '/status'));
     }
 
+    public function test_signature_secret_key_terpisah_dipakai_untuk_verifikasi(): void
+    {
+        config(['services.midtrans.signature_key' => 'Mid-server-SIGNATURE-TEST']);
+
+        // Ditandatangani dengan Server Key (bukan Signature Secret Key) → tidak lolos signature,
+        // dan Midtrans tidak mengenal transaksi → 403
+        $gross = '50000.00';
+        $payload = $this->webhook($this->code, 'settlement', 50000);
+        $payload['signature_key'] = hash('sha512', $this->code . '200' . $gross . config('services.midtrans.server_key'));
+        $this->api('POST', '/payments/notification', $payload)->assertForbidden();
+        $this->assertSame('menunggu_pembayaran', $this->orderStatus());
+
+        // Ditandatangani dengan Signature Secret Key → diterima
+        $this->api('POST', '/payments/notification', $this->webhook($this->code, 'settlement', 50000))->assertOk();
+        $this->assertSame('dibayar', $this->orderStatus());
+    }
+
     public function test_tc14_settlement_dikirim_dua_kali_idempotent(): void
     {
         $payload = $this->webhook($this->code, 'settlement', 50000);

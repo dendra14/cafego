@@ -35,7 +35,7 @@ Composer; Node.js LTS.
 # Backend (terminal 1)
 cd backend-laravel
 composer install
-cp .env.example .env          # isi MONGODB_URI & MIDTRANS_SERVER_KEY
+cp .env.example .env          # isi MONGODB_URI, MIDTRANS_SERVER_KEY & MIDTRANS_SIGNATURE_KEY
 php artisan key:generate
 php artisan jwt:secret
 php artisan migrate           # membuat index MongoDB

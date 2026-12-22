@@ -77,10 +77,12 @@ class MidtransService
         return $data;
     }
 
-    // Verifikasi signature webhook: SHA512(order_id + status_code + gross_amount + ServerKey)
+    // Verifikasi signature webhook: SHA512(order_id + status_code + gross_amount + kunci).
+    // Akun Midtrans dengan banyak Server Key menandatangani notifikasi memakai
+    // "Signature Secret Key" yang terpisah; akun lama memakai Server Key itu sendiri.
     public function isValidSignature(array $payload): bool
     {
-        $serverKey = (string) config('services.midtrans.server_key');
+        $serverKey = (string) (config('services.midtrans.signature_key') ?: config('services.midtrans.server_key'));
 
         foreach (['order_id', 'status_code', 'gross_amount', 'signature_key'] as $field) {
             if (!isset($payload[$field]) || !is_string($payload[$field])) {

@@ -38,6 +38,8 @@ return [
         'server_key' => env('MIDTRANS_SERVER_KEY'),
         'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
         'notification_url' => env('MIDTRANS_NOTIFICATION_URL'),
+        // Signature Secret Key (Settings → Access Keys). Kosong = memakai server_key (akun lama).
+        'signature_key' => env('MIDTRANS_SIGNATURE_KEY'),
     ],
 
 ];

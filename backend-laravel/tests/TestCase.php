@@ -102,7 +102,8 @@ abstract class TestCase extends BaseTestCase
     protected function webhook(string $orderCode, string $status, int $amount, bool $validSignature = true): array
     {
         $gross = number_format($amount, 2, '.', '');
-        $signature = hash('sha512', $orderCode . '200' . $gross . config('services.midtrans.server_key'));
+        $key = config('services.midtrans.signature_key') ?: config('services.midtrans.server_key');
+        $signature = hash('sha512', $orderCode . '200' . $gross . $key);
 
         return [
             'order_id' => $orderCode,
