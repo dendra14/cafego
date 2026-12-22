@@ -359,9 +359,13 @@ export default function OwnerDashboard() {
 
   return (
     <>
+      {/* Aturan CSS khusus saat dicetak (@media print):
+          kertas A4 dengan margin 14 mm, dan latar belakang putih supaya hemat tinta. */}
       <style>{`@media print { @page { size: A4; margin: 14mm; } body { background: #fff !important; } }`}</style>
 
       {/* ================= TAMPILAN LAYAR ================= */}
+      {/* "print:hidden" (kelas Tailwind): seluruh dashboard ini DISEMBUNYIKAN saat dicetak.
+          Jadi yang keluar di kertas hanya bagian "TAMPILAN CETAK" di bagian bawah file. */}
       <div className="print:hidden min-h-screen bg-slate-50 font-sans text-slate-800">
         {/* Header */}
         <OwnerHeader subtitle="Panel Owner" />
@@ -462,12 +466,13 @@ export default function OwnerDashboard() {
                   Hanya pesanan yang sudah dibayar.
                 </p>
               </div>
+              {/* Button Cetak Laporan */}
               <button
                 onClick={() => window.print()}
                 disabled={!report}
                 className="self-start lg:self-auto inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl font-bold text-sm shadow-lg transition"
               >
-                🖨️ Cetak Laporan
+                🖨️ Cetak Laporan Penjualan
               </button>
             </div>
 
@@ -1326,9 +1331,10 @@ export default function OwnerDashboard() {
         )}
       </div>
 
-      {/* ================= TAMPILAN CETAK (hanya muncul saat print) ================= */}
+      {/*TAMPILAN CETAK YANG HANYA MUNCUL SAAT PRINT*/}
       {report && (
         <div className="hidden print:block bg-white text-black text-[11px] leading-relaxed">
+          {/* 1. KOP LAPORAN */}
           <div className="text-center border-b-2 border-black pb-3 mb-4">
             <h1 className="text-xl font-bold tracking-wide">CAFÉGO</h1>
             <p className="text-sm font-semibold">
@@ -1342,7 +1348,8 @@ export default function OwnerDashboard() {
             </p>
           </div>
 
-          <h2 className="font-bold text-sm mb-1">Ringkasan</h2>
+          {/* 2. TABEL RINGKASAN */}
+          <h2 className="font-bold text-sm mb-1">Summary</h2>
           <table className="w-full mb-5 border-collapse">
             <tbody>
               {[
@@ -1362,6 +1369,7 @@ export default function OwnerDashboard() {
             </tbody>
           </table>
 
+          {/* 3. TABEL RINCIAN PER PERIODE: */}
           <h2 className="font-bold text-sm mb-1">
             Rincian per{" "}
             {groupBy === "day"
@@ -1394,6 +1402,7 @@ export default function OwnerDashboard() {
               </tr>
             </thead>
             <tbody>
+              {/* .map(): ulangi setiap periode menjadi satu baris tabel. */}
               {report.rows.map((r) => (
                 <tr key={r.key}>
                   <td className="border border-black px-2 py-1">
@@ -1437,6 +1446,7 @@ export default function OwnerDashboard() {
             </tbody>
           </table>
 
+          {/* 4. TABEL PENJUALAN PER MENU: */}
           <h2 className="font-bold text-sm mb-1">Rincian Penjualan per Menu</h2>
           <table className="w-full mb-8 border-collapse">
             <thead>
@@ -1490,21 +1500,11 @@ export default function OwnerDashboard() {
             </tbody>
           </table>
 
-          <p className="text-[10px] text-gray-600 mb-10">
+          {/* 5. KETERANGAN: */}
+          <p className="text-[10px] text-gray-600">
             Keterangan: laba kotor = omset − harga pokok (HPP) barang yang
             terjual. Hanya pesanan yang sudah dibayar yang dihitung.
           </p>
-
-          <div className="flex justify-end">
-            <div className="text-center w-56">
-              <p>Mengetahui,</p>
-              <p className="font-semibold">Owner CaféGo</p>
-              <div className="h-16"></div>
-              <p className="border-t border-black pt-1">
-                ( ............................ )
-              </p>
-            </div>
-          </div>
         </div>
       )}
     </>
