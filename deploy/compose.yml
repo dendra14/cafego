@@ -1,9 +1,10 @@
-# CaféGo di VPS dengan Podman (podman-compose) — juga jalan dengan "docker compose".
+# Backend CaféGo di VPS dengan Podman (podman-compose) — juga jalan dengan "docker compose".
+# Frontend (Next.js) di-deploy terpisah ke Vercel.
 #
-#   Internet ──443/80──> caddy ──/api/*──> backend  (Laravel, port 8080, tidak dibuka ke publik)
-#                              └──lainnya──> frontend (Next.js, port 3000, tidak dibuka ke publik)
+#   Browser (halaman di Vercel) ──HTTPS──> caddy (VPS, port 443) ──> backend (Laravel, port 8080, internal)
 #
-# Satu domain untuk semuanya, jadi tidak ada masalah CORS. Caddy mengurus sertifikat HTTPS otomatis.
+# Caddy mengurus sertifikat HTTPS otomatis. Backend wajib HTTPS karena halaman Vercel memakai HTTPS
+# (browser memblokir panggilan API http dari halaman https).
 # Nilai ${...} diambil dari file deploy/.env (lihat .env.example).
 name: cafego
 
@@ -13,14 +14,6 @@ services:
       context: ../backend-laravel
     image: localhost/cafego-backend:latest
     env_file: ./backend.env          # kunci rahasia, hanya ada di VPS (tidak di GitHub)
-    restart: always
-
-  frontend:
-    build:
-      context: ../frontend
-      args:
-        NEXT_PUBLIC_API_URL: ${PUBLIC_URL}/api/v1
-    image: localhost/cafego-frontend:latest
     restart: always
 
   caddy:
@@ -36,7 +29,6 @@ services:
       - caddy_config:/config
     depends_on:
       - backend
-      - frontend
     restart: always
 
 volumes:

@@ -1,20 +1,15 @@
-# Reverse proxy CaféGo. SITE_ADDRESS diisi dari deploy/.env, mis. cafego.203-0-113-10.sslip.io
+# Reverse proxy API CaféGo. SITE_ADDRESS diisi dari deploy/.env, mis. cafego-api.203-0-113-10.sslip.io
 # Kalau SITE_ADDRESS berupa nama domain, Caddy otomatis mengambil sertifikat HTTPS (Let's Encrypt).
 {$SITE_ADDRESS} {
 	encode gzip
 
-	# API Laravel (termasuk webhook Midtrans /api/v1/payments/notification)
-	handle /api/* {
-		reverse_proxy backend:8080
+	# Halaman depan alamat API: penanda saja (tampilan website ada di Vercel)
+	handle / {
+		respond "CafeGo API OK" 200
 	}
 
-	# Health check Laravel
-	handle /up {
-		reverse_proxy backend:8080
-	}
-
-	# Semua halaman lain -> Next.js
+	# API Laravel (termasuk webhook Midtrans /api/v1/payments/notification) dan health check /up
 	handle {
-		reverse_proxy frontend:3000
+		reverse_proxy backend:8080
 	}
 }
