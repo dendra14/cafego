@@ -1,0 +1,3 @@
+# Berisi kunci rahasia / pengaturan khusus server
+.env
+backend.env

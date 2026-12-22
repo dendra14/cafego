@@ -21,6 +21,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
     // Jangan redirect ke route 'login' (tidak ada di API)
     $middleware->redirectGuestsTo(fn ($request) => null);
+
+    // Di VPS backend berada di belakang reverse proxy (Caddy) dan port-nya tidak dibuka ke publik.
+    // Percayai header X-Forwarded-* supaya IP asli pengguna terbaca (dipakai rate limit login/order)
+    // dan request HTTPS dikenali dengan benar.
+    $middleware->trustProxies(at: '*');
 })
 ->withExceptions(function (Exceptions $exceptions) {
     $exceptions->shouldRenderJsonWhen(function ($request, $e) {
